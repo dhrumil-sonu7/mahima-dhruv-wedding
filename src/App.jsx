@@ -89,15 +89,11 @@ function AppContent() {
   const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
   const [mainSectionsReady, setMainSectionsReady] = useState(initial.phase === 'main');
   const [welcomeKey, setWelcomeKey] = useState(0);
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicMuted, setMusicMuted] = useState(false);
   const wasPlayingBeforeRecordRef = useRef(false);
   const userMutedRef = useRef(false);
-  const musicPlayingRef = useRef(false);
+  const actualPlayingRef = useRef(false);
   const audioRef = useRef(null);
-
-  useEffect(() => {
-    musicPlayingRef.current = musicPlaying;
-  }, [musicPlaying]);
 
   useEffect(() => {
     const controller = createWeddingAudioController();
@@ -114,43 +110,51 @@ function AppContent() {
     const removeGestureListeners = () => {
       if (!listenersAttached) return;
       listenersAttached = false;
+      window.removeEventListener('touchstart', handleFirstInteraction, true);
       window.removeEventListener('pointerdown', handleFirstInteraction, true);
       window.removeEventListener('click', handleFirstInteraction, true);
       window.removeEventListener('keydown', handleFirstInteraction, true);
+      window.removeEventListener('focusin', handleFirstInteraction, true);
     };
 
-    const tryStartAudio = async () => {
-      if (cancelled || userMutedRef.current || musicPlayingRef.current) return false;
-      const ok = await controller.play();
-      if (!cancelled && ok) {
-        musicPlayingRef.current = true;
-        setMusicPlaying(true);
-        removeGestureListeners();
+    let gesturePlayPending = false;
+    const tryStartAudio = async (fromGesture = false) => {
+      if (cancelled || userMutedRef.current || actualPlayingRef.current) return false;
+      if (fromGesture && gesturePlayPending) return false;
+      if (fromGesture) gesturePlayPending = true;
+      try {
+        const ok = await controller.play();
+        if (!cancelled && ok) {
+          actualPlayingRef.current = true;
+          removeGestureListeners();
+        }
+        return ok;
+      } finally {
+        if (fromGesture) gesturePlayPending = false;
       }
-      return ok;
     };
 
     function handleFirstInteraction(e) {
-      if (userMutedRef.current || musicPlayingRef.current) {
+      if (userMutedRef.current || actualPlayingRef.current) {
         removeGestureListeners();
         return;
       }
       if (e?.target?.closest?.('[data-testid="shehnai-audio-toggle"]')) {
         return;
       }
-      tryStartAudio();
+      tryStartAudio(true);
     }
 
-    // Attempt immediate playback from the Guest Gate; if browser blocks autoplay before user interaction,
-    // start smoothly on the very first touch/click/keypress anywhere on the page.
-    tryStartAudio().then((ok) => {
-      if (!cancelled && !ok && !userMutedRef.current) {
-        listenersAttached = true;
-        window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
-        window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
-        window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
-      }
-    });
+    // Attach gesture listeners immediately so even a tap right after load starts audio with zero delay,
+    // and remove them automatically if initial autoplay already succeeds.
+    listenersAttached = true;
+    window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('focusin', handleFirstInteraction, { capture: true, passive: true });
+
+    tryStartAudio();
 
     return () => {
       cancelled = true;
@@ -197,16 +201,20 @@ function AppContent() {
 
   const toggleMusic = useCallback(async () => {
     if (!audioRef.current) return;
-    if (musicPlaying) {
+    if (!musicMuted) {
       userMutedRef.current = true;
+      actualPlayingRef.current = false;
       audioRef.current.pause();
-      setMusicPlaying(false);
+      setMusicMuted(true);
     } else {
       userMutedRef.current = false;
+      setMusicMuted(false);
       const ok = await audioRef.current.play();
-      if (ok) setMusicPlaying(true);
+      if (ok) {
+        actualPlayingRef.current = true;
+      }
     }
-  }, [musicPlaying]);
+  }, [musicMuted]);
 
   useEffect(() => {
     if (phase !== 'main') {
@@ -230,7 +238,7 @@ function AppContent() {
   }, [phase]);
 
   const prepareAudio = useCallback(() => {
-    if (!userMutedRef.current && !musicPlayingRef.current) {
+    if (!userMutedRef.current && !actualPlayingRef.current) {
       audioRef.current?.prime();
     }
   }, []);
@@ -239,9 +247,9 @@ function AppContent() {
     setGuest(unlockedGuest);
     setWelcomeKey((k) => k + 1);
     setPhase('welcome');
-    if (audioRef.current && !userMutedRef.current && !musicPlayingRef.current) {
+    if (audioRef.current && !userMutedRef.current && !actualPlayingRef.current) {
       const ok = await audioRef.current.play();
-      if (ok) setMusicPlaying(true);
+      if (ok) actualPlayingRef.current = true;
     }
   }, []);
 
@@ -257,17 +265,19 @@ function AppContent() {
   }, []);
 
   const handleBeforeMediaRecord = useCallback(() => {
-    wasPlayingBeforeRecordRef.current = musicPlaying;
-    if (musicPlaying && audioRef.current) {
+    wasPlayingBeforeRecordRef.current = !musicMuted && actualPlayingRef.current;
+    if (actualPlayingRef.current && audioRef.current) {
+      actualPlayingRef.current = false;
       audioRef.current.pause();
-      setMusicPlaying(false);
+      setMusicMuted(true);
     }
-  }, [musicPlaying]);
+  }, [musicMuted]);
 
   const handleAfterMediaRecord = useCallback(async () => {
-    if (wasPlayingBeforeRecordRef.current && audioRef.current) {
+    if (wasPlayingBeforeRecordRef.current && audioRef.current && !userMutedRef.current) {
+      setMusicMuted(false);
       const ok = await audioRef.current.play();
-      if (ok) setMusicPlaying(true);
+      if (ok) actualPlayingRef.current = true;
     }
   }, []);
 
@@ -337,7 +347,7 @@ function AppContent() {
           </AnimatePresence>
         </>
       )}
-      <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
+      <MusicToggle playing={!musicMuted} onToggle={toggleMusic} />
     </MotionConfig>
   );
 }

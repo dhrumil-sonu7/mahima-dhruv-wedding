@@ -1,6 +1,6 @@
 // Auto-discover user audio files added to assets/audio/
-// - Main background track: wedding-music.mp3 (or any default track)
-// - Events itinerary track: event-music.mp3 / itinerary-music.mp3 (filename containing itinerary/event/events/schedule)
+// - Main background track: wedding-music.mp3 (streamed via HTMLAudio -> GainNode for instant 0:00 start)
+// - Events itinerary track: event-music.mp3 / itinerary-music.mp3 (decoded AudioBuffer -> GainNode for 0:00 scroll crossfade)
 const audioFiles = import.meta.glob('../../assets/audio/*.{mp3,wav,ogg,m4a}', {
   eager: true,
   import: 'default',
@@ -25,17 +25,24 @@ export function createWeddingAudioController() {
   let mainGain = null;
   let itineraryGain = null;
 
-  let mainBuffer = null;
-  let itineraryBuffer = null;
-  let mainSource = null;
-  let itinerarySource = null;
-  let rawBytesCache = { main: null, itinerary: null };
-  let decodeStarted = false;
-  let preloadStarted = false;
+  // Main track uses progressive <audio> + MediaElementAudioSourceNode for instant 0:00 playback with zero decode lag
+  let mainEl = null;
+  let mainMediaNode = null;
+  let mainStartedOnce = false;
 
-  // Fallback HTMLAudioElement if Web Audio decoding fails
-  let fallbackEl = null;
-  let useHtmlFallback = false;
+  if (customAudioUrl && typeof Audio !== 'undefined') {
+    mainEl = new Audio(customAudioUrl);
+    mainEl.loop = true;
+    mainEl.preload = 'auto';
+    mainEl.volume = 1;
+  }
+
+  // Itinerary track uses decoded AudioBuffer so scroll crossfades work reliably on iOS/Android from 0:00
+  let itineraryBuffer = null;
+  let itinerarySource = null;
+  let rawItineraryBytes = null;
+  let itineraryFetchStarted = false;
+  let itineraryDecodeStarted = false;
 
   // Fallback synth state if no audio file is uploaded
   let droneGain = null;
@@ -52,6 +59,7 @@ export function createWeddingAudioController() {
     if (destroyed || typeof window === 'undefined') return null;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
+
     if (!audioCtx) {
       audioCtx = new Ctx();
       masterGain = audioCtx.createGain();
@@ -59,44 +67,42 @@ export function createWeddingAudioController() {
       masterGain.connect(audioCtx.destination);
 
       mainGain = audioCtx.createGain();
-      mainGain.gain.setValueAtTime(activeZone === 'main' ? TARGET_VOLUME : 0, audioCtx.currentTime);
+      mainGain.gain.setValueAtTime(
+        activeZone === 'itinerary' && itineraryAudioUrl ? 0 : TARGET_VOLUME,
+        audioCtx.currentTime,
+      );
       mainGain.connect(masterGain);
 
       itineraryGain = audioCtx.createGain();
       itineraryGain.gain.setValueAtTime(
-        activeZone === 'itinerary' ? TARGET_VOLUME : 0,
+        activeZone === 'itinerary' && itineraryAudioUrl ? TARGET_VOLUME : 0,
         audioCtx.currentTime,
       );
       itineraryGain.connect(masterGain);
+
+      if (mainEl && !mainMediaNode) {
+        try {
+          mainMediaNode = audioCtx.createMediaElementSource(mainEl);
+          mainMediaNode.connect(mainGain);
+        } catch {
+          mainMediaNode = null;
+        }
+      }
     }
     return audioCtx;
   };
 
-  const fetchRawAudio = () => {
-    if (preloadStarted || typeof fetch !== 'function') return;
-    preloadStarted = true;
-
-    if (customAudioUrl) {
-      fetch(customAudioUrl)
-        .then((res) => (res.ok ? res.arrayBuffer() : null))
-        .then((buf) => {
-          if (destroyed || !buf) return;
-          rawBytesCache.main = buf;
-          if (audioCtx && !mainBuffer) decodePendingBuffers();
-        })
-        .catch(() => {});
-    }
-
-    if (itineraryAudioUrl) {
-      fetch(itineraryAudioUrl)
-        .then((res) => (res.ok ? res.arrayBuffer() : null))
-        .then((buf) => {
-          if (destroyed || !buf) return;
-          rawBytesCache.itinerary = buf;
-          if (audioCtx && !itineraryBuffer) decodePendingBuffers();
-        })
-        .catch(() => {});
-    }
+  const fetchItineraryAudio = () => {
+    if (!itineraryAudioUrl || itineraryFetchStarted || typeof fetch !== 'function') return;
+    itineraryFetchStarted = true;
+    fetch(itineraryAudioUrl)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => {
+        if (destroyed || !buf) return;
+        rawItineraryBytes = buf;
+        if (audioCtx && !itineraryBuffer) decodeItineraryBuffer();
+      })
+      .catch(() => {});
   };
 
   const stopItinerarySource = () => {
@@ -113,37 +119,27 @@ export function createWeddingAudioController() {
     }
   };
 
-  const startBufferLoop = (kind, { restart = false } = {}) => {
-    if (!audioCtx || destroyed) return;
-    if (kind === 'main' && mainBuffer && !mainSource && mainGain) {
-      const src = audioCtx.createBufferSource();
-      src.buffer = mainBuffer;
-      src.loop = true;
-      src.connect(mainGain);
-      src.start(0);
-      mainSource = src;
+  const startItineraryLoop = ({ restart = false } = {}) => {
+    if (!audioCtx || destroyed || !itineraryBuffer || !itineraryGain) return;
+    clearTimeout(itineraryStopTimer);
+    itineraryStopTimer = 0;
+    if (restart) {
+      stopItinerarySource();
     }
-    if (kind === 'itinerary' && itineraryBuffer && itineraryGain) {
-      clearTimeout(itineraryStopTimer);
-      itineraryStopTimer = 0;
-      if (restart) {
-        stopItinerarySource();
-      }
-      if (!itinerarySource) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = itineraryBuffer;
-        src.loop = true;
-        src.connect(itineraryGain);
-        src.start(0, 0);
-        itinerarySource = src;
-      }
+    if (!itinerarySource) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = itineraryBuffer;
+      src.loop = true;
+      src.connect(itineraryGain);
+      src.start(0, 0);
+      itinerarySource = src;
     }
   };
 
   const syncGainLevels = (immediate = false) => {
     if (!audioCtx || !mainGain || !itineraryGain) return;
     const now = audioCtx.currentTime;
-    const wantsItinerary = activeZone === 'itinerary' && (Boolean(itineraryBuffer) || Boolean(itineraryAudioUrl));
+    const wantsItinerary = activeZone === 'itinerary' && Boolean(itineraryBuffer);
     const targetMain = wantsItinerary ? 0 : TARGET_VOLUME;
     const targetItin = wantsItinerary ? TARGET_VOLUME : 0;
 
@@ -163,52 +159,29 @@ export function createWeddingAudioController() {
     itineraryGain.gain.linearRampToValueAtTime(targetItin, now + CROSSFADE_SEC);
   };
 
-  function decodePendingBuffers() {
-    if (!audioCtx || destroyed) return;
-
-    if (customAudioUrl && rawBytesCache.main && !mainBuffer) {
-      const copy = rawBytesCache.main.slice(0);
-      rawBytesCache.main = null;
-      audioCtx
-        .decodeAudioData(copy)
-        .then((decoded) => {
-          if (destroyed) return;
-          mainBuffer = decoded;
-          if (isPlaying) {
-            if (fallbackEl && !fallbackEl.paused) {
-              fallbackEl.pause();
-            }
-            useHtmlFallback = false;
-            startBufferLoop('main');
-            syncGainLevels(true);
-          }
-        })
-        .catch(() => {});
-    }
-
-    if (itineraryAudioUrl && rawBytesCache.itinerary && !itineraryBuffer) {
-      const copy = rawBytesCache.itinerary.slice(0);
-      rawBytesCache.itinerary = null;
-      audioCtx
-        .decodeAudioData(copy)
-        .then((decoded) => {
-          if (destroyed) return;
-          itineraryBuffer = decoded;
-          if (isPlaying && activeZone === 'itinerary') {
-            startBufferLoop('itinerary', { restart: true });
-            syncGainLevels(false);
-          }
-        })
-        .catch(() => {});
-    }
+  function decodeItineraryBuffer() {
+    if (!audioCtx || destroyed || !itineraryAudioUrl || itineraryBuffer || !rawItineraryBytes) return;
+    const copy = rawItineraryBytes.slice(0);
+    rawItineraryBytes = null;
+    audioCtx
+      .decodeAudioData(copy)
+      .then((decoded) => {
+        if (destroyed) return;
+        itineraryBuffer = decoded;
+        if (isPlaying && activeZone === 'itinerary') {
+          startItineraryLoop({ restart: true });
+          syncGainLevels(false);
+        }
+      })
+      .catch(() => {});
   }
 
-  const initAudioBuffers = () => {
-    fetchRawAudio();
+  const initAudioPipeline = () => {
+    fetchItineraryAudio();
     if (!ensureContext()) return;
-    if (!decodeStarted) {
-      decodeStarted = true;
-      decodePendingBuffers();
+    if (!itineraryDecodeStarted) {
+      itineraryDecodeStarted = true;
+      decodeItineraryBuffer();
     }
   };
 
@@ -282,70 +255,80 @@ export function createWeddingAudioController() {
     }
   };
 
-  // Start prefetching raw MP3 bytes immediately in background
-  fetchRawAudio();
+  // Pre-buffer itinerary bytes silently in background while guest reads the gate
+  fetchItineraryAudio();
 
   return {
     prime() {
-      initAudioBuffers();
+      initAudioPipeline();
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
+      }
+      if (mainEl && !mainStartedOnce && mainEl.paused) {
+        const prevMuted = mainEl.muted;
+        mainEl.muted = true;
+        const p = mainEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            mainEl.muted = prevMuted;
+            if (!isPlaying) {
+              mainEl.pause();
+              mainEl.currentTime = 0;
+            }
+          }).catch(() => {
+            mainEl.muted = prevMuted;
+          });
+        } else {
+          mainEl.muted = prevMuted;
+        }
       }
     },
     async play() {
       clearTimeout(suspendTimer);
-      if (customAudioUrl || itineraryAudioUrl) {
-        initAudioBuffers();
+      if (mainEl || itineraryAudioUrl) {
+        initAudioPipeline();
         const ctx = ensureContext();
-        if (ctx) {
-          if (ctx.state === 'suspended') {
-            try {
-              await ctx.resume();
-            } catch {
-              return false;
-            }
+        if (ctx && ctx.state === 'suspended') {
+          try {
+            await ctx.resume();
+          } catch {
+            return false;
           }
-          if (ctx.state !== 'running') return false;
-
-          isPlaying = true;
-          if (masterGain) {
-            const now = ctx.currentTime;
-            masterGain.gain.cancelScheduledValues(now);
-            masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-            masterGain.gain.linearRampToValueAtTime(1, now + 0.15);
-          }
-
-          if (mainBuffer || itineraryBuffer) {
-            startBufferLoop('main');
-            if (activeZone === 'itinerary') {
-              startBufferLoop('itinerary');
-            }
-            syncGainLevels(true);
-            return true;
-          }
-
-          // While MP3 bytes finish initial decode (~100ms), start HTMLAudio fallback seamlessly
-          decodePendingBuffers();
-          if (customAudioUrl && typeof Audio !== 'undefined') {
-            if (!fallbackEl) {
-              fallbackEl = new Audio(customAudioUrl);
-              fallbackEl.loop = true;
-              fallbackEl.volume = TARGET_VOLUME;
-            }
-            try {
-              useHtmlFallback = true;
-              await fallbackEl.play();
-              if (!isPlaying || !useHtmlFallback) {
-                fallbackEl.pause();
-              }
-              return true;
-            } catch {
-              return true; // AudioContext IS running; decodePendingBuffers() will start loop immediately once decoded
-            }
-          }
-          return true;
         }
-        return false;
+        if (ctx && ctx.state !== 'running') {
+          return false;
+        }
+
+        if (mainEl) {
+          if (!mainMediaNode) {
+            mainEl.volume = TARGET_VOLUME;
+          }
+          if (!mainStartedOnce) {
+            try {
+              mainEl.currentTime = 0;
+            } catch {
+              // ignore before metadata
+            }
+          }
+          try {
+            await mainEl.play();
+            mainStartedOnce = true;
+          } catch {
+            return false;
+          }
+        }
+
+        isPlaying = true;
+        if (ctx && masterGain) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(1, now);
+        }
+        if (activeZone === 'itinerary' && itineraryBuffer) {
+          startItineraryLoop();
+        }
+        syncGainLevels(true);
+        return true;
       }
 
       const ok = await startSynth();
@@ -361,12 +344,11 @@ export function createWeddingAudioController() {
 
       if (normalized === 'itinerary') {
         if (itineraryBuffer) {
-          startBufferLoop('main');
           // Always restart event-music cleanly from 0:00 on both top-down and bottom-up entry
-          startBufferLoop('itinerary', { restart: true });
+          startItineraryLoop({ restart: true });
           syncGainLevels(false);
         } else {
-          decodePendingBuffers();
+          decodeItineraryBuffer();
         }
       } else {
         syncGainLevels(false);
@@ -381,19 +363,19 @@ export function createWeddingAudioController() {
     pause() {
       isPlaying = false;
       clearTimeout(suspendTimer);
-      if (fallbackEl && useHtmlFallback) {
-        fallbackEl.pause();
+      if (mainEl && !mainEl.paused) {
+        mainEl.pause();
       }
       if (audioCtx && masterGain && audioCtx.state === 'running') {
         const now = audioCtx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
         masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-        masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.12);
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.1);
         suspendTimer = setTimeout(() => {
           if (!isPlaying && audioCtx && audioCtx.state === 'running') {
             audioCtx.suspend().catch(() => {});
           }
-        }, 150);
+        }, 120);
       }
       stopSynth();
     },
@@ -401,18 +383,11 @@ export function createWeddingAudioController() {
       destroyed = true;
       isPlaying = false;
       clearTimeout(suspendTimer);
-      if (fallbackEl) {
-        fallbackEl.pause();
-        fallbackEl = null;
+      if (mainEl) {
+        mainEl.pause();
+        mainEl = null;
       }
-      if (mainSource) {
-        try {
-          mainSource.stop();
-        } catch {
-          // ignore
-        }
-        mainSource = null;
-      }
+      mainMediaNode = null;
       stopItinerarySource();
       stopSynth();
       if (audioCtx) {
@@ -422,7 +397,7 @@ export function createWeddingAudioController() {
         mainGain = null;
         itineraryGain = null;
       }
-      rawBytesCache = { main: null, itinerary: null };
+      rawItineraryBytes = null;
     },
   };
 }
