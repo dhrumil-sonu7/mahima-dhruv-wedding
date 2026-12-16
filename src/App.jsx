@@ -13,6 +13,7 @@ import { RoyalAtmosphere, ScrollJourneyConnector } from './components/MandalaDec
 import Petals from './components/Petals';
 import MusicToggle from './components/MusicToggle';
 import { createWeddingAudioController } from './utils/shehnaiAudio';
+import { subscribeItineraryZone } from './utils/itineraryZone';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import bridePhoto from '../assets/images/bride.jpeg';
 import groomPhoto from '../assets/images/groom.jpeg';
@@ -206,6 +207,16 @@ function AppContent() {
       if (ok) setMusicPlaying(true);
     }
   }, [musicPlaying]);
+
+  useEffect(() => {
+    if (phase !== 'main') {
+      audioRef.current?.setZone('main');
+      return undefined;
+    }
+    return subscribeItineraryZone(true, (inItinerary) => {
+      audioRef.current?.setZone(inItinerary ? 'itinerary' : 'main');
+    });
+  }, [phase]);
 
   useEffect(() => {
     if (phase === 'welcome') {

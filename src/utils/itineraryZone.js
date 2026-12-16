@@ -1,0 +1,54 @@
+/**
+ * Detects whether the viewport is currently within the Events Itinerary chapters
+ * (Chapter I / day-1 through Chapter III / day-3, before Chapter IV / blessings).
+ */
+export function isViewportInItinerary() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+  const day1 = document.getElementById('day-1');
+  const day3 = document.getElementById('day-3');
+  const blessings = document.getElementById('blessings');
+  if (!day1 || !day3) return false;
+
+  const vh = window.innerHeight || 800;
+  const enteredDay1 = day1.getBoundingClientRect().top <= vh * 0.62;
+  const inDay3OrAbove = day3.getBoundingClientRect().bottom >= vh * 0.22;
+  const beforeBlessings = !blessings || blessings.getBoundingClientRect().top > vh * 0.48;
+
+  return enteredDay1 && inDay3OrAbove && beforeBlessings;
+}
+
+/**
+ * Subscribes to itinerary zone changes driven by scroll/resize at 60fps rAF throttling.
+ */
+export function subscribeItineraryZone(enabled, onChange) {
+  if (!enabled || typeof window === 'undefined') {
+    onChange(false);
+    return () => {};
+  }
+
+  let rafId = 0;
+  let lastState = null;
+
+  const checkZone = () => {
+    rafId = 0;
+    const nextState = isViewportInItinerary();
+    if (nextState !== lastState) {
+      lastState = nextState;
+      onChange(nextState);
+    }
+  };
+
+  const scheduleCheck = () => {
+    if (!rafId) rafId = requestAnimationFrame(checkZone);
+  };
+
+  checkZone();
+  window.addEventListener('scroll', scheduleCheck, { passive: true });
+  window.addEventListener('resize', scheduleCheck, { passive: true });
+
+  return () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    window.removeEventListener('scroll', scheduleCheck);
+    window.removeEventListener('resize', scheduleCheck);
+  };
+}
