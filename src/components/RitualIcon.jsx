@@ -4,6 +4,7 @@ import {
   Flame,
   Gift,
   HeartHandshake,
+  PartyPopper,
   Sparkles,
   Sun,
   Utensils,
@@ -28,6 +29,8 @@ export default function RitualIcon({ type, className = 'w-5 h-5' }) {
       return <Sun className={className} aria-hidden="true" />;
     case 'hastmelap':
       return <HeartHandshake className={className} aria-hidden="true" />;
+    case 'reception':
+      return <PartyPopper className={className} aria-hidden="true" />;
     default:
       return <Sparkles className={className} aria-hidden="true" />;
   }

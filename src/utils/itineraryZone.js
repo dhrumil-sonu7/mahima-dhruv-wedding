@@ -1,20 +1,20 @@
 /**
  * Detects whether the viewport is currently within the Events Itinerary chapters
- * (Chapter I / day-1 through Chapter III / day-3, before Chapter IV / blessings).
+ * (Chapter I / day-1 through Chapter IV / day-4, before Chapter V / blessings).
  */
 export function isViewportInItinerary() {
   if (typeof document === 'undefined' || typeof window === 'undefined') return false;
   const day1 = document.getElementById('day-1');
-  const day3 = document.getElementById('day-3');
+  const lastDay = document.getElementById('day-4') || document.getElementById('day-3');
   const blessings = document.getElementById('blessings');
-  if (!day1 || !day3) return false;
+  if (!day1 || !lastDay) return false;
 
   const vh = window.innerHeight || 800;
   const enteredDay1 = day1.getBoundingClientRect().top <= vh * 0.62;
-  const inDay3OrAbove = day3.getBoundingClientRect().bottom >= vh * 0.22;
+  const inLastDayOrAbove = lastDay.getBoundingClientRect().bottom >= vh * 0.22;
   const beforeBlessings = !blessings || blessings.getBoundingClientRect().top > vh * 0.48;
 
-  return enteredDay1 && inDay3OrAbove && beforeBlessings;
+  return enteredDay1 && inLastDayOrAbove && beforeBlessings;
 }
 
 /**

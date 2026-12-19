@@ -17,9 +17,10 @@ Edit `guests.json` in the project root.
   - `day1-mehendi.mp4` (or `.webm` / `.mov`) — Day 1: Mehendi & Vivah Khel
   - `day2-haldi.mp4` (or `.webm` / `.mov`) — Day 2: Manglik Prasang & Haldi Carnival
   - `day3-wedding.mp4` (or `.webm` / `.mov`) — Day 3: Shubh Vivah & Hast Melap
+  - `day4-reception.mp4` (or `.webm` / `.mov`) — Day 4: Wedding Reception
 - **Background Music (`assets/audio/`)**:
   - `wedding-music.mp3` (or `.m4a`, `.ogg`, `.wav`) — Main wedding music played from the Guest Gate, Hero Welcome, Blessings, and RSVP.
-  - `itinerary-music.mp3` (optional; any filename containing `itinerary`, `event`, `events`, or `schedule` — e.g., `event-music.mp3`) — Different music track that crossfades in automatically while browsing the Events Itinerary (Day 1–Day 3).
+  - `itinerary-music.mp3` (optional; any filename containing `itinerary`, `event`, `events`, or `schedule` — e.g., `event-music.mp3`) — Different music track that crossfades in automatically while browsing the Events Itinerary (Day 1–Day 4).
 
 ## 4. Sacred Icons & Website Tab Icon (`assets/icons/`)
 - `favicon.png` (or `.jpg`, `.jpeg`, `.webp`, `.svg`, `.ico`) — Custom browser tab icon (auto-detected; defaults to `sathiya.svg` until uploaded).

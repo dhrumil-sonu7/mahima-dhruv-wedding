@@ -32,6 +32,7 @@ function resolveDayVideo(dayId) {
     'day-1': ['day1-mehendi', 'day1_mehendi', 'day1', 'mehendi', 'mehndi'],
     'day-2': ['day2-haldi', 'day2_haldi', 'day2', 'haldi'],
     'day-3': ['day3-wedding', 'day3_wedding', 'day3', 'wedding', 'shubh-vivah'],
+    'day-4': ['day4-reception', 'day4_reception', 'day4', 'reception'],
   };
   const keys = matchMap[dayId] || [];
   for (const [path, url] of Object.entries(uploadedVideos)) {
@@ -76,10 +77,22 @@ const DAY_THEMES = {
     accentIconBg: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/60',
     timePill: 'bg-[#5C1020] text-[#FAF4E8]',
     primaryBtn: 'bg-[#5C1020] hover:bg-[#7A162A] border-[#5C1020]',
-    chapterLabel: 'Chapter III · Grand Finale · Shubh Vivah',
+    chapterLabel: 'Chapter III · Shubh Vivah',
     videoFileHint: 'day3-wedding.mp4',
     videoTitle: 'Shubh Vivah & Hast Melap Highlight Reel',
     videoBg: 'from-[#3B0812] via-[#661224] to-[#26040B]',
+  },
+  'day-4': {
+    headerBg: 'from-[#0D1833] via-[#1F386E] to-[#0B142B]',
+    badgeClass: 'bg-[#162952]/10 text-[#132245] border-[#1F386E]/35',
+    cardSurface: 'bg-[#FFFDF8] bg-card-silk',
+    accentIconBg: 'bg-[#162952]/10 text-[#132245] border-[#1F386E]/40',
+    timePill: 'bg-[#132245] text-[#FAF4E8]',
+    primaryBtn: 'bg-[#132245] hover:bg-[#1F386E] border-[#132245]',
+    chapterLabel: 'Chapter IV · Wedding Reception',
+    videoFileHint: 'day4-reception.mp4',
+    videoTitle: 'Wedding Reception Highlight Reel',
+    videoBg: 'from-[#0D1833] via-[#1F386E] to-[#081024]',
   },
 };
 
@@ -424,6 +437,7 @@ const JOURNEY_STEPS = [
   { id: 'day-1', label: 'Day 1' },
   { id: 'day-2', label: 'Day 2' },
   { id: 'day-3', label: 'Day 3' },
+  { id: 'day-4', label: 'Day 4' },
   { id: 'blessings', label: 'Blessings' },
   { id: 'rsvp', label: 'RSVP' },
 ];
@@ -464,7 +478,7 @@ export default function ScheduleSection() {
   const floatingChapterRail = (
     <nav
       aria-label="Wedding celebration chapters"
-      className="fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(8.5px,2.35vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md"
+      className="fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {JOURNEY_STEPS.map((step) => {
         const isCurrent = activeStep === step.id;
@@ -473,7 +487,7 @@ export default function ScheduleSection() {
             key={step.id}
             type="button"
             onClick={() => scrollToSection(step.id, step.id === 'blessings' ? 14 : 64)}
-            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-1.5 sm:px-3.5 py-1 transition-colors ${
+            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-1 sm:px-3.5 py-1 transition-colors ${
               isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
             }`}
           >
@@ -523,7 +537,7 @@ export default function ScheduleSection() {
           <GoldDivider className="mt-4" />
         </motion.div>
 
-        {/* Scroll Journey: Day 1 -> Connector -> Day 2 -> Connector -> Day 3 -> Connector (to Blessings) */}
+        {/* Scroll Journey: Day 1 -> Connector -> Day 2 -> Connector -> Day 3 -> Connector -> Day 4 -> Connector (to Blessings) */}
         <div>
           {WEDDING_DAYS.map((day, idx) => (
             <React.Fragment key={day.id}>
@@ -539,7 +553,8 @@ export default function ScheduleSection() {
 
               {idx === 0 && <ScrollJourneyConnector label={t.schedule.connectors.toDay2} />}
               {idx === 1 && <ScrollJourneyConnector label={t.schedule.connectors.toDay3} />}
-              {idx === 2 && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
+              {idx === 2 && <ScrollJourneyConnector label={t.schedule.connectors.toDay4} />}
+              {idx === 3 && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
             </React.Fragment>
           ))}
         </div>

@@ -123,12 +123,12 @@ export default function Petals({ active = true, trackItinerary = false }) {
     });
   }, []);
 
-  // Detect when viewport is inside Chapter I (Mehendi & Vivah Khel) through Chapter III (Grand Finale)
+  // Detect when viewport is inside Chapter I (Mehendi & Vivah Khel) through Chapter IV (Wedding Reception)
   useEffect(() => {
     return subscribeItineraryZone(trackItinerary, setInItinerary);
   }, [trackItinerary]);
 
-  // Smoothly slow petal speed (without resetting positions!) during Chapter I–III; hearts stay normal speed
+  // Smoothly slow petal speed (without resetting positions!) during Chapter I–IV; hearts stay normal speed
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
