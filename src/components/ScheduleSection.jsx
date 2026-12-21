@@ -20,6 +20,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
 import { CornerOrnament, GoldDivider, MandalaSvg, ScrollJourneyConnector } from './MandalaDecor';
 import RitualIcon from './RitualIcon';
+import ScheduleOverviewTable from './ScheduleOverviewTable';
 
 // Auto-discover per-day celebration videos dropped into assets/videos/
 const uploadedVideos = import.meta.glob('../../assets/videos/*.{mp4,webm,mov}', {
@@ -592,7 +593,10 @@ export default function ScheduleSection() {
           <GoldDivider className="mt-4" />
         </motion.div>
 
-        {/* Scroll Journey: Day 1 -> Connector -> Day 2 -> Connector -> Day 3 -> Connector -> Day 4 -> Connector (to Blessings) */}
+        {/* Concise All-Days At-a-Glance Schedule Table */}
+        <ScheduleOverviewTable />
+
+        {/* Scroll Journey: Day 1 -> Connector -> Day 2 -> Connector -> Day 3 -> Connector -> Day 4 -> Connector -> Day 5 */}
         <div>
           {WEDDING_DAYS.map((day, idx) => (
             <React.Fragment key={day.id}>
