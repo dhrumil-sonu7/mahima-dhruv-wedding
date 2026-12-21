@@ -475,20 +475,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                     ))}
                   </div>
                 </div>
-
-                <div className="mx-auto max-w-2xl rounded-2xl border border-[#C89B3C]/45 bg-[#FFFDF8]/82 px-4 py-4 sm:px-6 sm:py-5 shadow-xs">
-                  <p className="font-serif-royal text-base sm:text-lg font-bold text-[#5C1020]">
-                    {t.hero.complimentsTitle}
-                  </p>
-                  <div className="mt-3 space-y-1.5 text-sm sm:text-[15px] font-serif-royal font-semibold text-[#3B141A]">
-                    {t.hero.compliments.map(([leftName, rightName], idx) => (
-                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
-                        <p>{leftName}</p>
-                        <p>{rightName}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               {/* Date & City Pills */}
