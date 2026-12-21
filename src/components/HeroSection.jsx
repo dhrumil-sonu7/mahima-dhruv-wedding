@@ -15,7 +15,7 @@ const customCouplePhotos = import.meta.glob('../../assets/images/couple-photo.*'
 });
 const couplePhoto = Object.values(customCouplePhotos)[0] || couplePhotoDefault;
 
-const TARGET_DATE_MS = new Date('2027-02-15T18:30:00+05:30').getTime();
+const TARGET_DATE_MS = new Date('2027-02-02T19:30:00+05:30').getTime();
 
 function getTimeRemaining() {
   const diff = Math.max(0, TARGET_DATE_MS - Date.now());
@@ -181,7 +181,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             <Sparkles className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />
             <span>
               {t.hero.warmestWelcome}{' '}
-              <strong className="font-semibold text-[#3D0813]">{guest.names}</strong>
+              <strong className="font-semibold text-[#3D0813]">{t.hero.welcomeGuest}</strong>
             </span>
           </div>
 
@@ -226,14 +226,19 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             <CornerOrnament className="pointer-events-none absolute bottom-4 right-4 w-9 h-9 text-[#C89B3C]" flipX flipY />
 
             <div className="relative z-10 mx-auto max-w-3xl text-center">
-              {/* Hosts — Mobile-First Large, Crisp & High-Contrast */}
+              {/* MD Monogram + Hosts — Mobile-First Large, Crisp & High-Contrast */}
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.15 }}
-                className="mx-auto max-w-2xl rounded-2xl bg-[#FFFDF8]/72 px-4 py-3 sm:px-6 sm:py-4 shadow-[0_2px_16px_rgba(255,253,248,0.85)]"
+                className="mx-auto max-w-2xl rounded-2xl bg-[#FFFDF8]/78 px-4 py-4 sm:px-6 sm:py-5 shadow-[0_2px_16px_rgba(255,253,248,0.85)] border border-[#C89B3C]/25"
               >
-                <p className="font-serif-royal text-xl sm:text-2xl md:text-[26px] font-bold text-[#3D0813] leading-snug">
+                <div className="mx-auto mb-2.5 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-gradient-to-br from-[#5C1020] to-[#32060F] shadow-md">
+                  <span className="font-serif-royal text-lg sm:text-xl font-bold tracking-wider text-[#F4D88A]">
+                    {t.hero.monogram}
+                  </span>
+                </div>
+                <p className="font-serif-royal text-xl sm:text-2xl md:text-[26px] font-bold tracking-wide text-[#3D0813] leading-snug">
                   {t.hero.hosts}
                 </p>
                 <p className="mt-1.5 font-serif-royal text-base sm:text-lg md:text-xl font-medium italic text-[#4A1C24] leading-relaxed">
@@ -350,7 +355,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                       <motion.div style={{ scale: coupleZoom }} className="w-full h-full">
                         <img
                           src={couplePhoto}
-                          alt="Pooja & Mayank together"
+                          alt="Mahima & Dhruv together"
                           style={{
                             objectPosition: '50% 58%',
                             transform: 'scale(1.3)',
@@ -453,6 +458,38 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                   </div>
                 </div>
               </motion.div>
+
+              {/* Blessing Quote + Grandparents & Warmest Compliments (Page 3 of Wedding Card) */}
+              <div className="mt-7 space-y-5 text-center">
+                <p className="mx-auto max-w-xl font-serif-royal italic text-base sm:text-lg font-medium text-[#4A1C24] leading-relaxed">
+                  “{t.hero.blessingQuote}”
+                </p>
+
+                <div className="mx-auto max-w-2xl rounded-2xl border border-[#C89B3C]/45 bg-[#FFFDF8]/82 px-4 py-4 sm:px-6 sm:py-5 shadow-xs">
+                  <p className="font-serif-royal text-base sm:text-lg font-bold text-[#5C1020]">
+                    {t.hero.grandparentsTitle}
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm sm:text-[15px] font-serif-royal font-semibold text-[#3B141A]">
+                    {t.hero.grandparents.map((gp, idx) => (
+                      <p key={idx}>{gp}</p>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mx-auto max-w-2xl rounded-2xl border border-[#C89B3C]/45 bg-[#FFFDF8]/82 px-4 py-4 sm:px-6 sm:py-5 shadow-xs">
+                  <p className="font-serif-royal text-base sm:text-lg font-bold text-[#5C1020]">
+                    {t.hero.complimentsTitle}
+                  </p>
+                  <div className="mt-3 space-y-1.5 text-sm sm:text-[15px] font-serif-royal font-semibold text-[#3B141A]">
+                    {t.hero.compliments.map(([leftName, rightName], idx) => (
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
+                        <p>{leftName}</p>
+                        <p>{rightName}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
               {/* Date & City Pills */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-medium text-[#5C1020]">

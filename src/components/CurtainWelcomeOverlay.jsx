@@ -394,12 +394,12 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
                 <div className="flex items-end justify-center gap-3 w-full h-full px-2 pt-2">
                   <img
                     src={brideNamastePng}
-                    alt="Bride Pooja welcoming with Namaste"
+                    alt="Bride Mahima welcoming with Namaste"
                     className="h-[92%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
                   />
                   <img
                     src={groomNamastePng}
-                    alt="Groom Mayank welcoming with Namaste"
+                    alt="Groom Dhruv welcoming with Namaste"
                     className="h-[95%] w-auto object-contain drop-shadow-[0_10px_18px_rgba(58,8,18,0.2)]"
                   />
                 </div>

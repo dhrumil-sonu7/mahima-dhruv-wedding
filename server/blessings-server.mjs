@@ -41,5 +41,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`Pooja & Mayank Wedding Server listening on http://localhost:${port}`);
+  console.log(`Mahima & Dhruv Wedding Server listening on http://localhost:${port}`);
 });

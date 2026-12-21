@@ -29,11 +29,11 @@ export function downloadIcsFile(calendar, uidSuffix = 'wedding') {
   const icsLines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Pooja & Mayank Shubh Vivah//Wedding Invitation//EN',
+    'PRODID:-//Mahima & Dhruv Shubh Vivah//Wedding Invitation//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${uidSuffix}-${calendar.startUtc}@poojamayank2027`,
+    `UID:${uidSuffix}-${calendar.startUtc}@mahimadhruv2027`,
     `DTSTAMP:${nowStamp}`,
     `DTSTART:${calendar.startUtc}`,
     `DTEND:${calendar.endUtc}`,

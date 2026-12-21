@@ -123,7 +123,7 @@ export default function Petals({ active = true, trackItinerary = false }) {
     });
   }, []);
 
-  // Detect when viewport is inside Chapter I (Mehendi & Vivah Khel) through Chapter IV (Wedding Reception)
+  // Detect when viewport is inside Chapter I (Manglik Prasang) through Chapter V (Shubh Vivah)
   useEffect(() => {
     return subscribeItineraryZone(trackItinerary, setInItinerary);
   }, [trackItinerary]);

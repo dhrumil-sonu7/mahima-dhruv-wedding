@@ -1,18 +1,18 @@
 {
-  "dhrumil": {
-    "names": "Dhrumil",
-    "greeting": "Hi Dhrumil, you are cordially invited!"
+  "mahima": {
+    "names": "You and Your Family",
+    "greeting": "You and your family are cordially invited!"
   },
-  "unnati": {
-    "names": "Unnati & [Husband's Name]",
-    "greeting": "Hi Unnati & [Husband's Name], you are cordially invited!"
+  "dhruv": {
+    "names": "Dhruv",
+    "greeting": "Hi Dhruv, you are cordially invited!"
   },
-  "somani": {
-    "names": "Somani Family",
-    "greeting": "Warmest greetings Somani Family, you are cordially invited!"
+  "shukla": {
+    "names": "Shukla Family",
+    "greeting": "Warmest greetings Shukla Family, you are cordially invited!"
   },
-  "chokshi": {
-    "names": "Chokshi Family",
-    "greeting": "Warmest greetings Chokshi Family, you are cordially invited!"
+  "haribhakti": {
+    "names": "Haribhakti Family",
+    "greeting": "Warmest greetings Haribhakti Family, you are cordially invited!"
   }
 }

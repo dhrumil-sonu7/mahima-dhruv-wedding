@@ -9,6 +9,7 @@ import {
   Sun,
   Utensils,
   Landmark,
+  Music,
 } from 'lucide-react';
 
 export default function RitualIcon({ type, className = 'w-5 h-5' }) {
@@ -31,6 +32,8 @@ export default function RitualIcon({ type, className = 'w-5 h-5' }) {
       return <HeartHandshake className={className} aria-hidden="true" />;
     case 'reception':
       return <PartyPopper className={className} aria-hidden="true" />;
+    case 'music':
+      return <Music className={className} aria-hidden="true" />;
     default:
       return <Sparkles className={className} aria-hidden="true" />;
   }

@@ -1,5 +1,5 @@
 /**
- * Google Apps Script for Pooja & Mayank's Shubh Vivah — Blessings Collector
+ * Google Apps Script for Mahima & Dhruv's Shubh Vivah — Blessings Collector
  *
  * Setup:
  * 1. Open your "Blessings" folder in Google Drive and copy the exact Folder ID from its URL:
@@ -81,7 +81,7 @@ function extFromMime(mimeType, type) {
 
 function doGet() {
   return ContentService.createTextOutput(
-    JSON.stringify({ ok: true, status: 'Pooja & Mayank Blessings Collector is active' })
+    JSON.stringify({ ok: true, status: 'Mahima & Dhruv Blessings Collector is active' })
   ).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -103,7 +103,7 @@ function doPost(e) {
 
     if (type === 'text') {
       const txtContent = [
-        'Shubh Vivah — Pooja & Mayank',
+        'Shubh Vivah — Mahima & Dhruv',
         '====================================',
         'From: ' + guestName + ' (Code: ' + guestCode + ')',
         'Received (IST): ' + timestamp,

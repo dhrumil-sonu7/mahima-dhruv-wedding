@@ -7,7 +7,7 @@ const LanguageContext = createContext({
   t: TRANSLATIONS.en,
 });
 
-const STORAGE_KEY = 'pooja_mayank_wedding_lang';
+const STORAGE_KEY = 'mahima_dhruv_wedding_lang';
 
 export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(() => {

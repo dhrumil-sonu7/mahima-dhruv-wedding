@@ -39,7 +39,7 @@ export default function HostBlessingsVault() {
                 <span>Host Blessings Vault</span>
               </p>
               <h1 className="font-script text-4xl sm:text-5xl text-[#4A0D18] mt-1">
-                Collected Wishes for Pooja &amp; Mayank
+                Collected Wishes for Mahima &amp; Dhruv
               </h1>
             </div>
 
@@ -53,7 +53,7 @@ export default function HostBlessingsVault() {
                 <span>Refresh</span>
               </button>
               <a
-                href="/?code=dhrumil"
+                href="/?code=mahima"
                 className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl bg-[#5C1020] px-3.5 py-2 text-xs font-semibold text-[#FAF4E8] hover:bg-[#7A162A]"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />

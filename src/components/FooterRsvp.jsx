@@ -70,6 +70,11 @@ export default function FooterRsvp({ guest }) {
               <p className="mt-2 font-serif-royal text-lg sm:text-xl text-[#FAF4E8] font-medium">
                 {tr.complimentsNames}
               </p>
+              {tr.onBehalfLabel && (
+                <p className="mt-1 font-serif-royal italic text-base sm:text-lg text-[#F4D88A]">
+                  {tr.onBehalfLabel}
+                </p>
+              )}
             </div>
 
             <div className="mt-7 rounded-2xl border border-[#E8C97A]/40 bg-white/7 px-5 py-6 backdrop-blur-sm shadow-inner">

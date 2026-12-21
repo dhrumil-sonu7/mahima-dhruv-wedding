@@ -6,6 +6,7 @@ import CurtainWelcomeOverlay from './components/CurtainWelcomeOverlay';
 import SacredHeader from './components/SacredHeader';
 import HeroSection from './components/HeroSection';
 import ScheduleSection from './components/ScheduleSection';
+import DearDaughterSection from './components/DearDaughterSection';
 import BlessingsSection from './components/BlessingsSection';
 import FooterRsvp from './components/FooterRsvp';
 import HostBlessingsVault from './components/HostBlessingsVault';
@@ -21,7 +22,6 @@ import couplePhotoDefault from '../assets/images/couple.jpeg';
 import mandalaGoldClean from '../assets/images/mandala-gold-clean.png';
 import coupleNamasteVideo from '../assets/videos/bride&groom_namaste.mp4';
 import ganeshaIdolImg from '../assets/icons/ganesha-idol.jpg';
-import shreenathjiIdolImg from '../assets/icons/shreenathji-idol.jpg';
 
 function isPageReload() {
   if (typeof window === 'undefined') return false;
@@ -172,7 +172,6 @@ function AppContent() {
       const urls = [
         mandalaGoldClean,
         ganeshaIdolImg,
-        shreenathjiIdolImg,
         bridePhoto,
         groomPhoto,
         couplePhotoDefault,
@@ -322,6 +321,8 @@ function AppContent() {
                 {mainSectionsReady && (
                   <>
                     <ScheduleSection />
+                    <DearDaughterSection />
+                    <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />
                     <BlessingsSection
                       guest={guest}
                       onBeforeMediaRecord={handleBeforeMediaRecord}

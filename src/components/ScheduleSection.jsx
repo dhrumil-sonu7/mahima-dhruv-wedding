@@ -29,10 +29,11 @@ const uploadedVideos = import.meta.glob('../../assets/videos/*.{mp4,webm,mov}', 
 
 function resolveDayVideo(dayId) {
   const matchMap = {
-    'day-1': ['day1-mehendi', 'day1_mehendi', 'day1', 'mehendi', 'mehndi'],
-    'day-2': ['day2-haldi', 'day2_haldi', 'day2', 'haldi'],
-    'day-3': ['day3-wedding', 'day3_wedding', 'day3', 'wedding', 'shubh-vivah'],
-    'day-4': ['day4-reception', 'day4_reception', 'day4', 'reception'],
+    'day-1': ['manglik'],
+    'day-2': ['mehendi', 'mehndi'],
+    'day-3': ['haldi', 'grahshanti'],
+    'day-4': ['sangeet'],
+    'day-5': ['vivah', 'wedding', 'shubh-vivah'],
   };
   const keys = matchMap[dayId] || [];
   for (const [path, url] of Object.entries(uploadedVideos)) {
@@ -47,40 +48,40 @@ function resolveDayVideo(dayId) {
 
 const DAY_THEMES = {
   'day-1': {
+    headerBg: 'from-[#5C1020] via-[#7A162A] to-[#4A0D18]',
+    badgeClass: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/45',
+    cardSurface: 'bg-[#FFFDF8] bg-card-silk',
+    accentIconBg: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/50',
+    timePill: 'bg-[#5C1020] text-[#FAF4E8]',
+    primaryBtn: 'bg-[#5C1020] hover:bg-[#7A162A] border-[#5C1020]',
+    chapterLabel: 'Chapter I · Sacred Beginnings',
+    videoFileHint: 'day1-manglik.mp4',
+    videoTitle: 'Manglik Prasang Highlight Reel',
+    videoBg: 'from-[#4A0D18] via-[#7A162A] to-[#32060F]',
+  },
+  'day-2': {
     headerBg: 'from-[#164234] via-[#1E5643] to-[#13382C]',
     badgeClass: 'bg-[#164234]/10 text-[#164234] border-[#1E5643]/35',
     cardSurface: 'bg-[#FFFDF8] bg-card-silk',
     accentIconBg: 'bg-[#164234]/10 text-[#164234] border-[#1E5643]/40',
     timePill: 'bg-[#164234] text-[#FAF4E8]',
     primaryBtn: 'bg-[#164234] hover:bg-[#1E5643] border-[#164234]',
-    chapterLabel: 'Chapter I · Mehendi & Vivah Khel',
+    chapterLabel: 'Chapter II · Henna & Heritage',
     videoFileHint: 'day1-mehendi.mp4',
-    videoTitle: 'Mehendi & Vivah Khel Highlight Reel',
+    videoTitle: 'Mehendi Rasam Highlight Reel',
     videoBg: 'from-[#13382C] via-[#1E5643] to-[#0E2920]',
   },
-  'day-2': {
+  'day-3': {
     headerBg: 'from-[#9A4209] via-[#C25B0C] to-[#8C3906]',
     badgeClass: 'bg-[#B45309]/10 text-[#9A3412] border-[#D97706]/40',
     cardSurface: 'bg-[#FFFDF8] bg-card-silk',
     accentIconBg: 'bg-[#B45309]/10 text-[#9A3412] border-[#D97706]/45',
     timePill: 'bg-[#9A3412] text-[#FAF4E8]',
     primaryBtn: 'bg-[#9A3412] hover:bg-[#B45309] border-[#9A3412]',
-    chapterLabel: 'Chapter II · Sacred Rituals & Haldi',
+    chapterLabel: 'Chapter III · Hues of Sunshine',
     videoFileHint: 'day2-haldi.mp4',
-    videoTitle: 'Haldi Carnival & Manglik Highlight Reel',
+    videoTitle: 'Grahshanti & Haldi Highlight Reel',
     videoBg: 'from-[#8C3906] via-[#B45309] to-[#6D2B04]',
-  },
-  'day-3': {
-    headerBg: 'from-[#4A0D18] via-[#7A162A] to-[#3B0812]',
-    badgeClass: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/50',
-    cardSurface: 'bg-[#FFFDF8] bg-card-silk',
-    accentIconBg: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/60',
-    timePill: 'bg-[#5C1020] text-[#FAF4E8]',
-    primaryBtn: 'bg-[#5C1020] hover:bg-[#7A162A] border-[#5C1020]',
-    chapterLabel: 'Chapter III · Shubh Vivah',
-    videoFileHint: 'day3-wedding.mp4',
-    videoTitle: 'Shubh Vivah & Hast Melap Highlight Reel',
-    videoBg: 'from-[#3B0812] via-[#661224] to-[#26040B]',
   },
   'day-4': {
     headerBg: 'from-[#0D1833] via-[#1F386E] to-[#0B142B]',
@@ -89,10 +90,22 @@ const DAY_THEMES = {
     accentIconBg: 'bg-[#162952]/10 text-[#132245] border-[#1F386E]/40',
     timePill: 'bg-[#132245] text-[#FAF4E8]',
     primaryBtn: 'bg-[#132245] hover:bg-[#1F386E] border-[#132245]',
-    chapterLabel: 'Chapter IV · Wedding Reception',
-    videoFileHint: 'day4-reception.mp4',
-    videoTitle: 'Wedding Reception Highlight Reel',
+    chapterLabel: 'Chapter IV · Melodies & Dance',
+    videoFileHint: 'day3-sangeet.mp4',
+    videoTitle: 'Sangeet Soirée Highlight Reel',
     videoBg: 'from-[#0D1833] via-[#1F386E] to-[#081024]',
+  },
+  'day-5': {
+    headerBg: 'from-[#4A0D18] via-[#7A162A] to-[#3B0812]',
+    badgeClass: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/50',
+    cardSurface: 'bg-[#FFFDF8] bg-card-silk',
+    accentIconBg: 'bg-[#7A162A]/10 text-[#7A162A] border-[#C89B3C]/60',
+    timePill: 'bg-[#5C1020] text-[#FAF4E8]',
+    primaryBtn: 'bg-[#5C1020] hover:bg-[#7A162A] border-[#5C1020]',
+    chapterLabel: 'Chapter V · Shubh Vivah',
+    videoFileHint: 'day4-vivah.mp4',
+    videoTitle: 'Shubh Vivah & Hast Melap Highlight Reel',
+    videoBg: 'from-[#3B0812] via-[#661224] to-[#26040B]',
   },
 };
 
@@ -278,6 +291,16 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
               <p className="mt-3.5 mx-auto max-w-2xl font-serif-royal italic text-lg sm:text-xl font-medium text-[#321016] leading-relaxed">
                 “{locDay?.vibe || day.vibe}”
               </p>
+              {(locDay?.specialInvite || day.specialInvite) && (
+                <p className="mt-3 mx-auto max-w-2xl rounded-xl border border-[#C89B3C]/35 bg-[#FAF2E2]/80 px-4 py-3 font-serif-royal text-base sm:text-lg font-medium text-[#2B1116] leading-relaxed">
+                  {locDay?.specialInvite || day.specialInvite}
+                </p>
+              )}
+              {(locDay?.mealNote || day.mealNote) && (
+                <p className="mt-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#7A162A]">
+                  {locDay?.mealNote || day.mealNote}
+                </p>
+              )}
             </motion.div>
 
             {/* Dedicated Per-Day Celebration Video Showcase */}
@@ -358,6 +381,37 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
                 </div>
               </div>
 
+              {(locDay?.hostsLabel || day.hostsLabel) && (
+                <div className="mt-4 pt-4 border-t border-[#C89B3C]/30 text-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9E7322]">
+                    {locDay?.hostsLabel || day.hostsLabel}
+                  </p>
+                  {(locDay?.hostsPrimary || day.hostsPrimary) && (
+                    <p className="mt-1 font-serif-royal text-lg font-bold text-[#3D0813]">
+                      {locDay?.hostsPrimary || day.hostsPrimary}
+                    </p>
+                  )}
+                  {(locDay?.hostsNames || day.hostsNames)?.length > 0 && (
+                    <div
+                      className={`mt-1.5 font-serif-royal text-sm sm:text-base font-semibold text-[#3B141A] ${
+                        (locDay?.hostsNames || day.hostsNames).length > 1
+                          ? 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5 max-w-lg mx-auto'
+                          : ''
+                      }`}
+                    >
+                      {(locDay?.hostsNames || day.hostsNames).map((name, hIdx) => (
+                        <p key={hIdx}>{name}</p>
+                      ))}
+                    </div>
+                  )}
+                  {(locDay?.hostsOnBehalf || day.hostsOnBehalf) && (
+                    <p className="mt-1 font-serif-royal italic text-sm sm:text-base font-semibold text-[#5C1020]">
+                      {locDay?.hostsOnBehalf || day.hostsOnBehalf}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <a
                   href={day.mapsUrl}
@@ -434,10 +488,11 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
 
 const JOURNEY_STEPS = [
   { id: 'hero', label: 'Invite' },
-  { id: 'day-1', label: 'Day 1' },
-  { id: 'day-2', label: 'Day 2' },
-  { id: 'day-3', label: 'Day 3' },
-  { id: 'day-4', label: 'Day 4' },
+  { id: 'day-1', label: 'Manglik' },
+  { id: 'day-2', label: 'Mehendi' },
+  { id: 'day-3', label: 'Haldi' },
+  { id: 'day-4', label: 'Sangeet' },
+  { id: 'day-5', label: 'Vivah' },
   { id: 'blessings', label: 'Blessings' },
   { id: 'rsvp', label: 'RSVP' },
 ];
@@ -554,7 +609,8 @@ export default function ScheduleSection() {
               {idx === 0 && <ScrollJourneyConnector label={t.schedule.connectors.toDay2} />}
               {idx === 1 && <ScrollJourneyConnector label={t.schedule.connectors.toDay3} />}
               {idx === 2 && <ScrollJourneyConnector label={t.schedule.connectors.toDay4} />}
-              {idx === 3 && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
+              {idx === 3 && <ScrollJourneyConnector label={t.schedule.connectors.toDay5} />}
+              {idx === 4 && <ScrollJourneyConnector label={t.schedule.connectors.toDearDaughter} />}
             </React.Fragment>
           ))}
         </div>

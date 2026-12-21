@@ -190,7 +190,7 @@ export function createBlessingsMiddleware(rootDir = process.cwd()) {
           }
           mediaFile = `${guestCode}-${stamp}.txt`;
           const txtBody = [
-            'Shubh Vivah — Pooja & Mayank',
+            'Shubh Vivah — Mahima & Dhruv',
             '====================================',
             `From: ${guestName} (Code: ${guestCode})`,
             `Received: ${new Date().toISOString()}`,
