@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   CalendarPlus,
@@ -292,11 +291,6 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
               <p className="mt-3.5 mx-auto max-w-2xl font-serif-royal italic text-lg sm:text-xl font-medium text-[#321016] leading-relaxed">
                 “{locDay?.vibe || day.vibe}”
               </p>
-              {(locDay?.specialInvite || day.specialInvite) && (
-                <p className="mt-3 mx-auto max-w-2xl rounded-xl border border-[#C89B3C]/35 bg-[#FAF2E2]/80 px-4 py-3 font-serif-royal text-base sm:text-lg font-medium text-[#2B1116] leading-relaxed">
-                  {locDay?.specialInvite || day.specialInvite}
-                </p>
-              )}
               {(locDay?.mealNote || day.mealNote) && (
                 <p className="mt-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#7A162A]">
                   {locDay?.mealNote || day.mealNote}
@@ -382,37 +376,6 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
                 </div>
               </div>
 
-              {(locDay?.hostsLabel || day.hostsLabel) && (
-                <div className="mt-4 pt-4 border-t border-[#C89B3C]/30 text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9E7322]">
-                    {locDay?.hostsLabel || day.hostsLabel}
-                  </p>
-                  {(locDay?.hostsPrimary || day.hostsPrimary) && (
-                    <p className="mt-1 font-serif-royal text-lg font-bold text-[#3D0813]">
-                      {locDay?.hostsPrimary || day.hostsPrimary}
-                    </p>
-                  )}
-                  {(locDay?.hostsNames || day.hostsNames)?.length > 0 && (
-                    <div
-                      className={`mt-1.5 font-serif-royal text-sm sm:text-base font-semibold text-[#3B141A] ${
-                        (locDay?.hostsNames || day.hostsNames).length > 1
-                          ? 'grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5 max-w-lg mx-auto'
-                          : ''
-                      }`}
-                    >
-                      {(locDay?.hostsNames || day.hostsNames).map((name, hIdx) => (
-                        <p key={hIdx}>{name}</p>
-                      ))}
-                    </div>
-                  )}
-                  {(locDay?.hostsOnBehalf || day.hostsOnBehalf) && (
-                    <p className="mt-1 font-serif-royal italic text-sm sm:text-base font-semibold text-[#5C1020]">
-                      {locDay?.hostsOnBehalf || day.hostsOnBehalf}
-                    </p>
-                  )}
-                </div>
-              )}
-
               <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <a
                   href={day.mapsUrl}
@@ -487,42 +450,10 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
   );
 }
 
-const JOURNEY_STEPS = [
-  { id: 'hero', label: 'Invite' },
-  { id: 'day-1', label: 'Manglik' },
-  { id: 'day-2', label: 'Mehendi' },
-  { id: 'day-3', label: 'Haldi' },
-  { id: 'day-4', label: 'Sangeet' },
-  { id: 'day-5', label: 'Vivah' },
-  { id: 'blessings', label: 'Blessings' },
-  { id: 'rsvp', label: 'RSVP' },
-];
-
 export default function ScheduleSection() {
   const { lang, t } = useLanguage();
   const [openCalMenuId, setOpenCalMenuId] = useState(null);
   const [downloadedId, setDownloadedId] = useState(null);
-  const [activeStep, setActiveStep] = useState('hero');
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveStep(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-35% 0px -45% 0px', threshold: 0.05 },
-    );
-
-    for (const step of JOURNEY_STEPS) {
-      const el = document.getElementById(step.id);
-      if (el) observer.observe(el);
-    }
-
-    return () => observer.disconnect();
-  }, []);
 
   const handleDownloadIcs = (day) => {
     downloadIcsFile(day.calendar, day.id);
@@ -531,41 +462,8 @@ export default function ScheduleSection() {
     setTimeout(() => setDownloadedId(null), 2600);
   };
 
-  const floatingChapterRail = (
-    <nav
-      aria-label="Wedding celebration chapters"
-      className="fixed bottom-4 left-2 right-[4.25rem] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-40 sm:w-auto flex items-center justify-between sm:justify-center gap-0 sm:gap-1 rounded-full border border-[#C89B3C]/70 bg-[#32060F]/92 px-1 sm:px-2 py-1 sm:py-1.5 text-[clamp(7.5px,2.05vw,10.5px)] sm:text-[11px] font-semibold text-[#FAF4E8] shadow-[0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-md overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {JOURNEY_STEPS.map((step) => {
-        const isCurrent = activeStep === step.id;
-        return (
-          <button
-            key={step.id}
-            type="button"
-            onClick={() => scrollToSection(step.id, step.id === 'blessings' ? 14 : 64)}
-            className={`relative shrink-0 cursor-pointer touch-manipulation rounded-full px-1 sm:px-3.5 py-1 transition-colors ${
-              isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/80 hover:text-[#F4D88A]'
-            }`}
-          >
-            {isCurrent && (
-              <motion.span
-                layoutId="floatingChapterPill"
-                transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C]"
-              />
-            )}
-            <span className="relative z-10 whitespace-nowrap">{t.schedule.nav[step.id]}</span>
-          </button>
-        );
-      })}
-    </nav>
-  );
-
   return (
     <section id="schedule" className="relative z-10 py-6 sm:py-10 px-4">
-      {/* Portal floating bottom chapter bar outside #schedule stacking context so #blessings & #rsvp never cover it */}
-      {typeof document !== 'undefined' ? createPortal(floatingChapterRail, document.body) : floatingChapterRail}
-
       <div className="mx-auto max-w-4xl">
         {/* Section Heading */}
         <motion.div
@@ -614,7 +512,7 @@ export default function ScheduleSection() {
               {idx === 1 && <ScrollJourneyConnector label={t.schedule.connectors.toDay3} />}
               {idx === 2 && <ScrollJourneyConnector label={t.schedule.connectors.toDay4} />}
               {idx === 3 && <ScrollJourneyConnector label={t.schedule.connectors.toDay5} />}
-              {idx === 4 && <ScrollJourneyConnector label={t.schedule.connectors.toDearDaughter} />}
+              {idx === 4 && <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />}
             </React.Fragment>
           ))}
         </div>

@@ -7,7 +7,7 @@
  */
 export const GOOGLE_DRIVE_SCRIPT_URL =
   import.meta.env.VITE_GOOGLE_DRIVE_SCRIPT_URL ||
-  'https://script.google.com/macros/s/AKfycbza2L8cbSocZPy1RRM-MB5lHrdEEV44jpREykfUbT1HFBCJhBV2ghf63N4h1TpMxHf8/exec';
+  'https://script.google.com/macros/s/AKfycbwO5Dl2meRLD3xihMAEsUB0-pkbrhPGU2Wnyx5qPMmFaNLS-URxDbe05PEzteJABN1y/exec';
 
 export const LOCAL_BLESSINGS_ENDPOINT = '/api/blessings';
 

@@ -1,8 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
-import { CalendarHeart, ChevronDown, HeartHandshake, MapPin, RotateCcw, Sparkles } from 'lucide-react';
-import bridePhoto from '../../assets/images/bride.jpeg';
-import groomPhoto from '../../assets/images/groom.jpeg';
+import { CalendarHeart, ChevronDown, HeartHandshake, MapPin, MessageCircle, RotateCcw, Sparkles } from 'lucide-react';
 import couplePhotoDefault from '../../assets/images/couple.jpeg';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
@@ -101,16 +99,11 @@ export default function HeroSection({ guest, onReplayWelcome }) {
   });
   const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
 
-  // Heavy designer scroll parallax transforms
-  const cardScale = useTransform(smoothScroll, [0, 1], [1, 0.88]);
-  const cardRotateX = useTransform(smoothScroll, [0, 1], [0, -9]);
-  const cardY = useTransform(smoothScroll, [0, 1], [0, -40]);
-  const cardOpacity = useTransform(smoothScroll, [0, 0.85, 1], [1, 0.85, 0.45]);
+  // Scroll parallax transforms (2D only so button hit-testing stays 100% accurate everywhere)
+  const cardScale = useTransform(smoothScroll, [0, 1], [1, 0.92]);
+  const cardY = useTransform(smoothScroll, [0, 1], [0, -28]);
+  const cardOpacity = useTransform(smoothScroll, [0, 0.88, 1], [1, 0.92, 0.55]);
 
-  const brideX = useTransform(smoothScroll, [0, 1], [0, -56]);
-  const brideRotate = useTransform(smoothScroll, [0, 1], [0, -6]);
-  const groomX = useTransform(smoothScroll, [0, 1], [0, 56]);
-  const groomRotate = useTransform(smoothScroll, [0, 1], [0, 6]);
   const coupleZoom = useTransform(smoothScroll, [0, 1], [1, 1.08]);
   const heroMandalaRotate = useTransform(smoothScroll, [0, 1], [0, 180]);
 
@@ -156,9 +149,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
     <section
       id="hero"
       ref={heroRef}
-      className={`relative overflow-hidden pt-5 pb-4 sm:pt-8 sm:pb-6 px-4 ${
-        isDesktop ? 'perspective-stage' : ''
-      }`}
+      className="relative z-20 overflow-hidden pt-5 pb-4 sm:pt-8 sm:pb-6 px-4"
     >
       {/* Scroll-Driven Circular Mandala Behind Hero */}
       <motion.div
@@ -199,7 +190,6 @@ export default function HeroSection({ guest, onReplayWelcome }) {
         <motion.div
           style={{
             scale: cardScale,
-            ...(isDesktop ? { rotateX: cardRotateX } : {}),
             y: cardY,
             opacity: cardOpacity,
             willChange: 'transform, opacity',
@@ -248,35 +238,20 @@ export default function HeroSection({ guest, onReplayWelcome }) {
 
               <GoldDivider className="my-5" />
 
-              {/* Bride & Groom Real Portraits + Names with Scroll Parallax */}
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6 md:gap-5 mt-3">
+              {/* Bride & Groom Names */}
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-5 md:gap-6 my-4 sm:my-6">
                 {/* Bride Column */}
                 <motion.div
-                  style={{ x: brideX, rotate: brideRotate }}
                   initial={{ opacity: 0, x: -24 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.75, delay: 0.2 }}
-                  className="flex flex-col items-center"
+                  className="flex flex-col items-center justify-center"
                 >
-                  <div className="relative w-40 h-48 sm:w-44 sm:h-52 rounded-t-[90px] rounded-b-2xl p-1.5 bg-gradient-to-b from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_14px_30px_rgba(58,8,18,0.22)]">
-                    <div className="w-full h-full rounded-t-[84px] rounded-b-xl overflow-hidden bg-[#4A0D18]">
-                      <img
-                        src={bridePhoto}
-                        alt={t.hero.brideName}
-                        style={{
-                          objectPosition: '50% 62%',
-                          transform: 'scale(1.38)',
-                          transformOrigin: '68% 52%',
-                        }}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </div>
                   <h1
-                    className={`mt-2 gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
+                    className={`gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
                       lang === 'en'
-                        ? 'font-script text-5xl sm:text-5xl'
-                        : 'font-serif-royal text-3xl sm:text-4xl font-bold'
+                        ? 'font-script text-6xl sm:text-7xl'
+                        : 'font-serif-royal text-4xl sm:text-5xl font-bold'
                     }`}
                   >
                     {t.hero.brideName}
@@ -286,7 +261,7 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                   </p>
                 </motion.div>
 
-                {/* Center "Weds" Crest */}
+                {/* Center "with" Crest */}
                 <div className="flex flex-col items-center justify-center">
                   <motion.div
                     animate={{ scale: [1, 1.09, 1], rotate: [0, 4, 0, -4, 0] }}
@@ -301,31 +276,16 @@ export default function HeroSection({ guest, onReplayWelcome }) {
 
                 {/* Groom Column */}
                 <motion.div
-                  style={{ x: groomX, rotate: groomRotate }}
                   initial={{ opacity: 0, x: 24 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.75, delay: 0.25 }}
-                  className="flex flex-col items-center"
+                  className="flex flex-col items-center justify-center"
                 >
-                  <div className="relative w-40 h-48 sm:w-44 sm:h-52 rounded-t-[90px] rounded-b-2xl p-1.5 bg-gradient-to-b from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_14px_30px_rgba(58,8,18,0.22)]">
-                    <div className="w-full h-full rounded-t-[84px] rounded-b-xl overflow-hidden bg-[#4A0D18]">
-                      <img
-                        src={groomPhoto}
-                        alt={t.hero.groomName}
-                        style={{
-                          objectPosition: '50% 78%',
-                          transform: 'scale(1.3)',
-                          transformOrigin: '30% 58%',
-                        }}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </div>
                   <h2
-                    className={`mt-2 gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
+                    className={`gold-shimmer-text leading-[1.28] px-4 pt-1.5 pb-1 ${
                       lang === 'en'
-                        ? 'font-script text-5xl sm:text-5xl'
-                        : 'font-serif-royal text-3xl sm:text-4xl font-bold'
+                        ? 'font-script text-6xl sm:text-7xl'
+                        : 'font-serif-royal text-4xl sm:text-5xl font-bold'
                     }`}
                   >
                     {t.hero.groomName}
@@ -511,24 +471,37 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                 )}
               </div>
 
-              {/* Subtle, Tasteful Blessings Callout + Scroll Prompt CTA */}
-              <div className="mt-8 relative z-30 flex flex-col items-center gap-4">
-                <div className="flex flex-col items-center">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('blessings', 14)}
-                    className="cursor-pointer touch-manipulation inline-flex items-center gap-2 rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8]/95 px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide text-[#5C1020] shadow-[0_4px_16px_rgba(200,155,60,0.18)] hover:border-[#7A162A] hover:bg-[#5C1020] hover:text-[#FAF4E8] active:scale-[0.98] transition-all group"
-                  >
-                    <HeartHandshake
-                      className="w-4 h-4 text-[#9E7322] group-hover:text-[#F4D88A] transition-colors"
-                      aria-hidden="true"
-                    />
-                    <span>{t.hero.shareBlessingsBtn}</span>
-                  </button>
-                  <p className="mt-1.5 font-serif-royal italic text-xs sm:text-sm text-[#5C3A3F]">
-                    {t.hero.shareBlessingsHint}
-                  </p>
-                </div>
+              {/* Blessings & RSVP Callout + Scroll Prompt CTA */}
+              <div className="mt-8 relative z-40 flex flex-col items-center gap-3.5">
+                <a
+                  href="#blessings"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('blessings', 14);
+                  }}
+                  className="relative z-40 pointer-events-auto cursor-pointer select-none touch-manipulation inline-flex min-w-[210px] items-center justify-center gap-2 rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8]/95 px-6 py-3 text-xs sm:text-sm font-semibold tracking-wide text-[#5C1020] shadow-[0_4px_16px_rgba(200,155,60,0.18)] hover:border-[#7A162A] hover:bg-[#5C1020] hover:text-[#FAF4E8] active:scale-[0.98] transition-all group"
+                >
+                  <HeartHandshake
+                    className="pointer-events-none w-4 h-4 shrink-0 text-[#9E7322] group-hover:text-[#F4D88A] transition-colors"
+                    aria-hidden="true"
+                  />
+                  <span className="pointer-events-none">{t.hero.shareBlessingsBtn}</span>
+                </a>
+
+                <a
+                  href="#rsvp"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('rsvp', 18);
+                  }}
+                  className="relative z-40 pointer-events-auto cursor-pointer select-none touch-manipulation inline-flex min-w-[210px] items-center justify-center gap-2 rounded-full border border-[#C89B3C]/75 bg-[#FFFDF8]/95 px-6 py-3 text-xs sm:text-sm font-semibold tracking-wide text-[#5C1020] shadow-[0_4px_16px_rgba(200,155,60,0.18)] hover:border-[#7A162A] hover:bg-[#5C1020] hover:text-[#FAF4E8] active:scale-[0.98] transition-all group"
+                >
+                  <MessageCircle
+                    className="pointer-events-none w-4 h-4 shrink-0 text-[#9E7322] group-hover:text-[#F4D88A] transition-colors"
+                    aria-hidden="true"
+                  />
+                  <span className="pointer-events-none">{t.hero.rsvpBtn}</span>
+                </a>
 
                 <button
                   type="button"

@@ -11,10 +11,8 @@ export const WEDDING_DAYS = [
     venueName: 'Suryahans 40-41, Gayatri Nagar',
     venueAddress: 'Near Govindrao Park, Ajwa Road, Vadodara, Gujarat',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Suryahans+40-41+Gayatri+Nagar+Near+Govindrao+Park+Ajwa+Road+Vadodara',
+      'https://www.google.com/maps/dir/?api=1&destination=Suryahans+40-41+Gayatri+Nagar+Near+Govindrao+Park+Ajwa+Road+Vadodara',
     mealNote: 'Followed by Lunch at Suvidhaa Banquet',
-    hostsLabel: 'With best compliments from',
-    hostsNames: ['Shukla Family'],
     events: [
       {
         id: 'ganesh-sthapana',
@@ -61,20 +59,7 @@ export const WEDDING_DAYS = [
     venueName: 'Suvidhaa Banquet',
     venueAddress: '2nd Floor, Zavernagar, Waghodiya Road, Vadodara, Gujarat',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Suvidhaa+Banquet+Zavernagar+Waghodiya+Road+Vadodara',
-    hostsLabel: 'With Love From',
-    hostsNames: [
-      'Anisha Jha',
-      'Amisha Jha',
-      'Mayank Jha',
-      'Joyneel Jha',
-      'Shivansh Jha',
-      'Swayam Pathak',
-      'Drig Pathak',
-      'Dhruv Pathak',
-      'Rishit Prashar',
-      'Advika Prashar',
-    ],
+      'https://www.google.com/maps/dir/?api=1&destination=Suvidhaa+Banquet+Zavernagar+Waghodiya+Road+Vadodara',
     events: [
       {
         id: 'mehendi',
@@ -114,9 +99,7 @@ export const WEDDING_DAYS = [
     venueName: 'Aatithya Banquet',
     venueAddress: '2nd Floor, The JV Translife, Near Nizampura Bus Station, Vadodara, Gujarat',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Aatithya+Banquet+The+JV+Translife+Nizampura+Bus+Station+Vadodara',
-    hostsLabel: 'With best compliments from',
-    hostsNames: ['Jha & Pathak Family'],
+      'https://www.google.com/maps/dir/?api=1&destination=Aatithya+Banquet+The+JV+Translife+Nizampura+Bus+Station+Vadodara',
     events: [
       {
         id: 'grahshanti',
@@ -163,16 +146,7 @@ export const WEDDING_DAYS = [
     venueName: 'Gulmohar Garden & Banquet',
     venueAddress: 'Before Nalanda International School, Sevasi, Vadodara, Gujarat',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Gulmohar+Garden+and+Banquet+Nalanda+International+School+Sevasi+Vadodara',
-    specialInvite:
-      'With a heart full of joy, BHAVISHA invites you to join us for an enchanting event of melodies, dance and celebration. Come, be a part of this wonderful night and make it even more memorable with your presence.',
-    hostsLabel: 'With love,',
-    hostsNames: [
-      'Charmi & Karan Tripathi',
-      'Fenil & Shreya Shukla',
-      'Fagun Shukla',
-      'Archan Shukla',
-    ],
+      'https://www.google.com/maps/dir/?api=1&destination=Gulmohar+Garden+and+Banquet+Nalanda+International+School+Sevasi+Vadodara',
     events: [
       {
         id: 'sangeet',
@@ -212,12 +186,8 @@ export const WEDDING_DAYS = [
     venueName: 'Lilleria Banquet & Garden',
     venueAddress: 'Sama Savli Road, Vadodara, Gujarat',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Lilleria+Banquet+and+Garden+Sama+Savli+Road+Vadodara',
+      'https://www.google.com/maps/dir/?api=1&destination=Lilleria+Banquet+and+Garden+Sama+Savli+Road+Vadodara',
     showCoupleHeader: true,
-    hostsLabel: 'With love and best wishes from',
-    hostsPrimary: 'Nutan and Hiren Shukla',
-    hostsNames: ['Sheetal and Amit Shukla', 'Ami and Hiten Shukla'],
-    hostsOnBehalf: 'On behalf of Shukla Family',
     events: [
       {
         id: 'jaan-swagat',

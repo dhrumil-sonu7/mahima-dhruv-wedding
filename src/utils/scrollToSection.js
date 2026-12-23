@@ -13,10 +13,9 @@ export function scrollToSection(sectionId, extraOffset = 14) {
     if (!target) return null;
     const header = document.querySelector('header');
     const headerHeight = header ? header.getBoundingClientRect().height : 0;
-    return Math.max(
-      0,
-      getScrollY() + target.getBoundingClientRect().top - headerHeight - extraOffset,
-    );
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const rawTop = getScrollY() + target.getBoundingClientRect().top - headerHeight - extraOffset;
+    return Math.max(0, Math.min(rawTop, maxScroll));
   };
 
   const targetTop = getTargetTop();

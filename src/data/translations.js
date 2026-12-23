@@ -69,7 +69,7 @@ export const TRANSLATIONS = {
       mins: 'Mins',
       secs: 'Secs',
       shareBlessingsBtn: 'Share Your Blessings',
-      shareBlessingsHint: 'Leave a voice note, video wish, or written blessing below',
+      rsvpBtn: 'RSVP',
       scrollPrompt: 'Scroll for 4-Day Celebrations',
     },
     schedule: {
@@ -106,7 +106,6 @@ export const TRANSLATIONS = {
         toDay3: 'Day 2 · Shubh Mangal Aarambh',
         toDay4: 'Day 3 · Sangeet Soirée',
         toDay5: 'Day 4 · Shubh Vivah',
-        toDearDaughter: 'Dear Daughter...',
         toBlessings: 'Shower Your Blessings',
         toRsvp: 'Warm Regards & RSVP',
       },
@@ -227,8 +226,6 @@ export const TRANSLATIONS = {
           vibe: 'An evening of rhythm, revelry and togetherness.',
           venueName: 'Gulmohar Garden & Banquet',
           venueAddress: 'Before Nalanda International School, Sevasi, Vadodara.',
-          specialInvite:
-            'With a heart full of joy, BHAVISHA invites you to join us for an enchanting event of melodies, dance and celebration. Come, be a part of this wonderful night and make it even more memorable with your presence.',
           hostsLabel: 'With love,',
           hostsNames: [
             'Charmi & Karan Tripathi',
@@ -283,17 +280,6 @@ export const TRANSLATIONS = {
           },
         },
       },
-    },
-    dearDaughter: {
-      eyebrow: 'A Note From Parents',
-      heading: 'Dear Daughter...',
-      paragraphs: [
-        'From your first step to this beautiful milestone, you have filled our lives with endless joy, pride and love.',
-        'Watching you grow into the kind, strong and compassionate person you are today has been our greatest happiness.',
-        'As you begin a new chapter with Dhruv, may your journey be filled with love, respect, togetherness and a lifetime of happiness.',
-      ],
-      closing: 'With all our love and blessings,',
-      signature: 'Mom & Dad',
     },
     blessings: {
       chapter: 'Blessings & Wishes',
@@ -363,8 +349,7 @@ export const TRANSLATIONS = {
       onBehalfLabel: 'On behalf of Shukla Family',
       rsvpLabel: 'Warm Regards & RSVP',
       contactName: 'Shukla Family',
-      whatsappBtn: 'Confirm RSVP on WhatsApp',
-      callBtn: 'Call Us',
+      whatsappBtn: 'Confirm RSVP',
       coupleFooter: 'Mahima & Dhruv',
       dateCityFooter: '30 Jan – 2 Feb 2027 · Vadodara, Gujarat',
       backToTop: 'Back to Top',
@@ -446,7 +431,7 @@ export const TRANSLATIONS = {
       mins: 'મિનિટ',
       secs: 'સેકન્ડ',
       shareBlessingsBtn: 'આપના આશીર્વાદ મોકલો',
-      shareBlessingsHint: 'નીચે વોઇસ નોટ, વિડિયો શુભેચ્છા અથવા લેખિત આશીર્વાદ મોકલો',
+      rsvpBtn: 'RSVP',
       scrollPrompt: '૪ દિવસના પ્રસંગો જોવા નીચે સ્ક્રોલ કરો',
     },
     schedule: {
@@ -483,7 +468,6 @@ export const TRANSLATIONS = {
         toDay3: 'દિવસ ૨ · શુભ મંગલ આરંભ',
         toDay4: 'દિવસ ૩ · સંગીત સંધ્યા',
         toDay5: 'દિવસ ૪ · શુભ વિવાહ',
-        toDearDaughter: 'પ્રિય દીકરી...',
         toBlessings: 'આપના આશીર્વાદ આપો',
         toRsvp: 'હાર્દિક આભાર અને RSVP',
       },
@@ -604,8 +588,6 @@ export const TRANSLATIONS = {
           vibe: 'સૂર, ઉમંગ અને સહવાસની એક યાદગાર સાંજ.',
           venueName: 'ગુલમહોર ગાર્ડન અને બેન્ક્વેટ',
           venueAddress: 'નાલંદા ઇન્ટરનેશનલ સ્કૂલ પહેલા, સેવાસી, વડોદરા.',
-          specialInvite:
-            'આનંદથી ભરેલા હૃદય સાથે, ભવિષા આપને સુમધુર ગીતો, નૃત્ય અને ઉજવણીની આ મનમોહક સાંજે પધારવા આમંત્રણ આપે છે. આ અદ્ભુત રાતનો ભાગ બનો અને આપની ઉપસ્થિતિથી તેને વધુ યાદગાર બનાવો.',
           hostsLabel: 'પ્રેમ સહ,',
           hostsNames: [
             'ચાર્મી અને કરણ ત્રિપાઠી',
@@ -660,17 +642,6 @@ export const TRANSLATIONS = {
           },
         },
       },
-    },
-    dearDaughter: {
-      eyebrow: 'માતા-પિતા તરફથી સ્નેહ સંદેશ',
-      heading: 'પ્રિય દીકરી...',
-      paragraphs: [
-        'તારા પ્રથમ પગલાથી આ સુંદર પડાવ સુધી, તેં અમારા જીવનને અનહદ આનંદ, ગર્વ અને પ્રેમથી ભરી દીધું છે.',
-        'તને આજે એક દયાળુ, મજબૂત અને સંવેદનશીલ વ્યક્તિ તરીકે ખીલતી જોવી એ અમારા માટે સૌથી મોટી ખુશી છે.',
-        'જ્યારે તું ધ્રુવ સાથે નવા અધ્યાયની શરૂઆત કરી રહી છે, ત્યારે તમારી સફર પ્રેમ, સન્માન, સંગાથ અને જીવનભરની ખુશીઓથી ભરેલી રહે.',
-      ],
-      closing: 'અમારા અઢળક પ્રેમ અને આશીર્વાદ સાથે,',
-      signature: 'મમ્મી અને પપ્પા',
     },
     blessings: {
       chapter: 'આશીર્વાદ અને શુભેચ્છા',
@@ -741,8 +712,7 @@ export const TRANSLATIONS = {
       onBehalfLabel: 'શુક્લા પરિવાર વતી',
       rsvpLabel: 'સંપર્ક અને RSVP',
       contactName: 'શુક્લા પરિવાર',
-      whatsappBtn: 'WhatsApp પર RSVP કન્ફર્મ કરો',
-      callBtn: 'અમને કોલ કરો',
+      whatsappBtn: 'RSVP કન્ફર્મ કરો',
       coupleFooter: 'મહિમા અને ધ્રુવ',
       dateCityFooter: '૩૦ જાન્યુઆરી – ૨ ફેબ્રુઆરી ૨૦૨૭ · વડોદરા, ગુજરાત',
       backToTop: 'ઉપર જાઓ',
@@ -824,7 +794,7 @@ export const TRANSLATIONS = {
       mins: 'मिनट',
       secs: 'सेकंड',
       shareBlessingsBtn: 'अपने आशीर्वाद भेजें',
-      shareBlessingsHint: 'नीचे वॉइस नोट, वीडियो शुभकामना या लिखित आशीर्वाद साझा करें',
+      rsvpBtn: 'RSVP',
       scrollPrompt: '4-दिवसीय उत्सव देखने के लिए नीचे स्क्रॉल करें',
     },
     schedule: {
@@ -861,7 +831,6 @@ export const TRANSLATIONS = {
         toDay3: 'दिन 2 · शुभ मंगल आरंभ',
         toDay4: 'दिन 3 · संगीत संध्या',
         toDay5: 'दिन 4 · शुभ विवाह',
-        toDearDaughter: 'प्रिय बेटी...',
         toBlessings: 'अपना आशीर्वाद दें',
         toRsvp: 'सादर धन्यवाद एवं RSVP',
       },
@@ -982,8 +951,6 @@ export const TRANSLATIONS = {
           vibe: 'सुर, उल्लास और अपनों के साथ की एक यादगार संध्या।',
           venueName: 'गुलमोहर गार्डन एंड बैंक्वेट',
           venueAddress: 'नालंदा इंटरनेशनल स्कूल से पहले, सेवासी, वडोदरा।',
-          specialInvite:
-            'हृदय में अपार आनंद के साथ, भविषा आपको मधुर संगीत, नृत्य और उत्सव की इस मनमोहक संध्या में शामिल होने के लिए आमंत्रित करती हैं। आइए, इस अद्भुत रात का हिस्सा बनें और अपनी उपस्थिति से इसे और अधिक यादगार बनाएँ।',
           hostsLabel: 'सस्नेह,',
           hostsNames: [
             'चार्मी एवं करण त्रिपाठी',
@@ -1038,17 +1005,6 @@ export const TRANSLATIONS = {
           },
         },
       },
-    },
-    dearDaughter: {
-      eyebrow: 'माता-पिता की ओर से संदेश',
-      heading: 'प्रिय बेटी...',
-      paragraphs: [
-        'तुम्हारे पहले कदम से लेकर इस सुंदर पड़ाव तक, तुमने हमारे जीवन को अनंत आनंद, गर्व और प्रेम से भर दिया है।',
-        'आज तुम्हें एक दयालु, सशक्त और संवेदनशील इंसान के रूप में खिलते हुए देखना हमारी सबसे बड़ी खुशी है।',
-        'जैसे ही तुम ध्रुव के साथ एक नए अध्याय की शुरुआत कर रही हो, तुम्हारी यात्रा प्रेम, सम्मान, साथ और जीवनभर की खुशियों से भरी रहे।',
-      ],
-      closing: 'हमारे समस्त प्रेम और आशीर्वाद सहित,',
-      signature: 'मम्मी एवं पापा',
     },
     blessings: {
       chapter: 'आशीर्वाद एवं शुभकामनाएँ',
@@ -1119,8 +1075,7 @@ export const TRANSLATIONS = {
       onBehalfLabel: 'शुक्ला परिवार की ओर से',
       rsvpLabel: 'स्वागताकांक्षी एवं RSVP',
       contactName: 'शुक्ला परिवार',
-      whatsappBtn: 'WhatsApp पर RSVP कन्फर्म करें',
-      callBtn: 'हमें कॉल करें',
+      whatsappBtn: 'RSVP कन्फर्म करें',
       coupleFooter: 'महिमा और ध्रुव',
       dateCityFooter: '30 जनवरी – 2 फरवरी 2027 · वडोदरा, गुजरात',
       backToTop: 'ऊपर जाएँ',

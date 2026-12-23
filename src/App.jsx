@@ -6,7 +6,6 @@ import CurtainWelcomeOverlay from './components/CurtainWelcomeOverlay';
 import SacredHeader from './components/SacredHeader';
 import HeroSection from './components/HeroSection';
 import ScheduleSection from './components/ScheduleSection';
-import DearDaughterSection from './components/DearDaughterSection';
 import BlessingsSection from './components/BlessingsSection';
 import FooterRsvp from './components/FooterRsvp';
 import HostBlessingsVault from './components/HostBlessingsVault';
@@ -16,8 +15,6 @@ import MusicToggle from './components/MusicToggle';
 import { createWeddingAudioController } from './utils/shehnaiAudio';
 import { subscribeItineraryZone } from './utils/itineraryZone';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
-import bridePhoto from '../assets/images/bride.jpeg';
-import groomPhoto from '../assets/images/groom.jpeg';
 import couplePhotoDefault from '../assets/images/couple.jpeg';
 import mandalaGoldClean from '../assets/images/mandala-gold-clean.png';
 import coupleNamasteVideo from '../assets/videos/bride&groom_namaste.mp4';
@@ -172,8 +169,6 @@ function AppContent() {
       const urls = [
         mandalaGoldClean,
         ganeshaIdolImg,
-        bridePhoto,
-        groomPhoto,
         couplePhotoDefault,
       ];
       urls.forEach((src) => {
@@ -312,7 +307,7 @@ function AppContent() {
               aria-hidden={phase === 'welcome'}
             >
               <RoyalAtmosphere />
-              <SacredHeader />
+              <SacredHeader navReady={mainSectionsReady} />
               <main>
                 <HeroSection
                   guest={guest}
@@ -321,8 +316,6 @@ function AppContent() {
                 {mainSectionsReady && (
                   <>
                     <ScheduleSection />
-                    <DearDaughterSection />
-                    <ScrollJourneyConnector label={t.schedule.connectors.toBlessings} />
                     <BlessingsSection
                       guest={guest}
                       onBeforeMediaRecord={handleBeforeMediaRecord}

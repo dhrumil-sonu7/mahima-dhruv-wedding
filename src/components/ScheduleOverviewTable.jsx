@@ -81,24 +81,24 @@ export default function ScheduleOverviewTable() {
       <CornerOrnament className="pointer-events-none hidden sm:block absolute bottom-2.5 right-2.5 w-6 h-6 text-[#C89B3C]/70" flipX flipY />
 
       <div className="relative z-10 overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+        <table className="w-full border-collapse text-center">
           <thead>
             <tr className="border-b border-[#C89B3C]/50 bg-[#FAF0DC]/85">
               <th
                 scope="col"
-                className="w-[78px] sm:w-[132px] py-2.5 pl-3 pr-2 sm:pl-6 sm:pr-4 font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
+                className="w-[78px] sm:w-[132px] py-2.5 pl-3 pr-2 sm:pl-6 sm:pr-4 text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
               >
                 {ov.columns.date}
               </th>
               <th
                 scope="col"
-                className="py-2.5 px-2 sm:px-4 font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
+                className="py-2.5 px-2 sm:px-4 text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
               >
                 {ov.columns.function}
               </th>
               <th
                 scope="col"
-                className="py-2.5 pl-1 pr-2.5 sm:px-5 text-right font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
+                className="py-2.5 pl-1 pr-2.5 sm:px-5 text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
               >
                 {ov.columns.time}
               </th>
@@ -168,43 +168,49 @@ export default function ScheduleOverviewTable() {
                       </td>
                     )}
 
-                    {/* Function Title + Venue + Sub-Events */}
-                    <td className={`py-3 px-2 sm:py-3.5 sm:px-4 align-middle ${rowBorder}`}>
-                      <div className="flex items-start gap-2 sm:gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ${accent.dot}`}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-serif-royal text-[16px] sm:text-xl font-bold text-[#2B1116] leading-tight group-hover:text-[#5C1020] transition-colors">
-                              {locDay?.title || day.title}
-                            </span>
-                            <ChevronRight
-                              className="w-3.5 h-3.5 text-[#C89B3C] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0"
-                              aria-hidden="true"
-                            />
-                          </div>
-
-                          <p className="mt-0.5 flex items-start gap-1 text-[11px] sm:text-xs text-[#694348] leading-snug">
-                            <MapPin className="w-3 h-3 mt-0.5 shrink-0 text-[#9E7322]" aria-hidden="true" />
-                            <span>{locDay?.venueName || day.venueName}</span>
-                          </p>
+                    {/* Function Title + Venue */}
+                    <td className={`py-3 px-2 sm:py-3.5 sm:px-4 align-middle text-center ${rowBorder}`}>
+                      <div className="flex flex-col items-center justify-center gap-0.5">
+                        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                          <span
+                            aria-hidden="true"
+                            className={`h-2.5 w-2.5 shrink-0 rounded-full ring-4 ${accent.dot}`}
+                          />
+                          <span className="font-serif-royal text-[16px] sm:text-xl font-bold text-[#2B1116] leading-tight group-hover:text-[#5C1020] transition-colors">
+                            {locDay?.title || day.title}
+                          </span>
+                          <ChevronRight
+                            className="w-3.5 h-3.5 text-[#C89B3C] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0"
+                            aria-hidden="true"
+                          />
                         </div>
+
+                        <a
+                          href={day.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          aria-label={`Get directions to ${locDay?.venueName || day.venueName}`}
+                          className="mt-0.5 inline-flex items-center justify-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] sm:text-xs text-[#694348] leading-snug text-center underline decoration-[#C89B3C]/65 underline-offset-2 hover:text-[#5C1020] hover:decoration-[#7A162A] hover:bg-[#C89B3C]/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89B3C]"
+                        >
+                          <MapPin className="w-3 h-3 shrink-0 text-[#9E7322]" aria-hidden="true" />
+                          <span>{locDay?.venueName || day.venueName}</span>
+                        </a>
                       </div>
                     </td>
 
                     {/* Paired Rituals & Timings */}
-                    <td className={`py-3 pl-1 pr-2.5 sm:py-3.5 sm:px-5 align-middle ${rowBorder}`}>
+                    <td className={`py-3 pl-1 pr-2.5 sm:py-3.5 sm:px-5 align-middle text-center ${rowBorder}`}>
                       <ul className="space-y-1.5">
                         {day.events.map((ev) => {
                           const locEv = locDay?.events?.[ev.id];
                           return (
                             <li
                               key={ev.id}
-                              className="flex flex-col items-end sm:flex-row sm:items-center sm:justify-end gap-0.5 sm:gap-2"
+                              className="flex flex-col items-center justify-center sm:flex-row sm:items-center sm:justify-center gap-0.5 sm:gap-2"
                             >
-                              <span className="text-[11px] sm:text-xs font-medium text-[#4A252A] leading-tight text-right">
+                              <span className="text-[11px] sm:text-xs font-medium text-[#4A252A] leading-tight text-center">
                                 {locEv?.name || ev.name}
                               </span>
                               <span

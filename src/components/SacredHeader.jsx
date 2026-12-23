@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import ganeshaIdolImg from '../../assets/icons/ganesha-idol.jpg';
 import sathiyaIcon from '../../assets/icons/sathiya.svg';
 import { useLanguage } from '../context/LanguageContext';
+import { scrollToSection } from '../utils/scrollToSection';
 import LanguageSwitcher from './LanguageSwitcher';
+
+const JOURNEY_STEPS = [
+  { id: 'hero' },
+  { id: 'day-1' },
+  { id: 'day-2' },
+  { id: 'day-3' },
+  { id: 'day-4' },
+  { id: 'day-5' },
+  { id: 'blessings' },
+  { id: 'rsvp' },
+];
 
 const BLESSING_PARTICLES = [
   { bx: '-14px', delay: '0s', dur: '2.2s', color: '#F59E0B' },
@@ -51,15 +63,72 @@ function BlessingShower({ children, label }) {
   );
 }
 
-export default function SacredHeader() {
+export default function SacredHeader({ navReady = true }) {
   const { t } = useLanguage();
   const { scrollYProgress } = useScroll();
   const smoothScaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 28, restDelta: 0.001 });
+  const [activeStep, setActiveStep] = useState('hero');
+  const headerRef = useRef(null);
+  const navScrollRef = useRef(null);
+  const pillRefs = useRef({});
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateActiveSection = () => {
+      rafId = 0;
+      const headerHeight = headerRef.current?.getBoundingClientRect().height || 140;
+      const anchorY = headerHeight + Math.min(160, (window.innerHeight || 700) * 0.22);
+
+      // Bottom-of-page safeguard so RSVP always highlights at the footer
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (atBottom && document.getElementById('rsvp')) {
+        setActiveStep('rsvp');
+        return;
+      }
+
+      let current = 'hero';
+      for (const step of JOURNEY_STEPS) {
+        const el = document.getElementById(step.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= anchorY) {
+          current = step.id;
+        }
+      }
+      setActiveStep(current);
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [navReady]);
+
+  // Smoothly keep the active chapter pill centered inside the mobile horizontal toolbar
+  useEffect(() => {
+    const container = navScrollRef.current;
+    const activeBtn = pillRefs.current[activeStep];
+    if (!container || !activeBtn) return;
+    const targetLeft =
+      activeBtn.offsetLeft - (container.clientWidth - activeBtn.clientWidth) / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeStep]);
 
   return (
     <header
+      ref={headerRef}
       style={{ willChange: 'transform', transform: 'translateZ(0)' }}
-      className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/94 backdrop-blur-md shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
+      className="sticky top-0 z-30 w-full border-b border-[#C89B3C]/50 bg-[#FAF2E2]/95 backdrop-blur-md shadow-[0_6px_26px_rgba(58,8,18,0.1)]"
     >
       <div className="mx-auto max-w-5xl px-2 sm:px-6 pt-2 pb-1.5 sm:pt-2.5 sm:pb-2">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-4">
@@ -135,6 +204,44 @@ export default function SacredHeader() {
         <div className="mt-1.5 flex justify-center">
           <LanguageSwitcher variant="light" layoutKey="langPillHeader" />
         </div>
+      </div>
+
+      {/* Handy Sticky Top Quick-Jump Chapter Toolbar (Mobile-Friendly Swipe Strip) */}
+      <div className="w-full border-t border-[#C89B3C]/45 bg-gradient-to-r from-[#2E050D] via-[#4A0D18] to-[#2E050D]">
+        <nav
+          ref={navScrollRef}
+          aria-label="Wedding celebration chapters"
+          className="mx-auto max-w-4xl flex items-center sm:justify-center gap-1 px-2.5 sm:px-4 py-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity"
+        >
+          {JOURNEY_STEPS.map((step) => {
+            const isCurrent = activeStep === step.id;
+            return (
+              <button
+                key={step.id}
+                ref={(el) => {
+                  pillRefs.current[step.id] = el;
+                }}
+                type="button"
+                onClick={() => {
+                  setActiveStep(step.id);
+                  scrollToSection(step.id, step.id === 'blessings' ? 14 : 18);
+                }}
+                className={`relative shrink-0 snap-center cursor-pointer select-none touch-manipulation rounded-full px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold tracking-wide transition-colors ${
+                  isCurrent ? 'text-[#2B1116]' : 'text-[#FAF4E8]/85 hover:text-[#F4D88A]'
+                }`}
+              >
+                {isCurrent && (
+                  <motion.span
+                    layoutId="headerChapterPill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#F4D88A] to-[#C89B3C] shadow-xs"
+                  />
+                )}
+                <span className="pointer-events-none relative z-10 whitespace-nowrap">{t.schedule.nav[step.id]}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {/* Live Scroll Progress Gold Ribbon */}

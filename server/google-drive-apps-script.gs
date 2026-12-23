@@ -12,7 +12,7 @@
  * 5. Copy the Web app URL ending in /exec and share it (or put in src/data/blessingsConfig.js).
  */
 
-const ROOT_BLESSINGS_FOLDER_ID = '1Td2JIGfrKOzbKYn4BbH62K7ORpeGxdsN';
+const ROOT_BLESSINGS_FOLDER_ID = '1wU_mldvmG1E5qMsatYB8j9f1mL4yZ1bR';
 
 function extractFolderId(idOrUrl) {
   const raw = String(idOrUrl || '').trim();
