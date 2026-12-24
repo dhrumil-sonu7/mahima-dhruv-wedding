@@ -7,7 +7,7 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const MAX_CANVAS_SIDE = 460;
+const MAX_CANVAS_SIDE = 640;
 
 /**
  * Plays an MP4 video onto a high-res transparent <canvas> at its native aspect ratio by
@@ -97,6 +97,39 @@ function TransparentNamasteVideo({ src, onFallback }) {
       let tail = 0;
       let bgCount = 0;
 
+      // Sample actual studio wall color from the top-left, top-right & top-center corners
+      const samplePts = [
+        4 * 4,
+        (cw - 5) * 4,
+        Math.floor(cw / 2) * 4,
+        (4 * cw + 4) * 4,
+        (4 * cw + cw - 5) * 4,
+      ];
+      let sr = 0;
+      let sg = 0;
+      let sb = 0;
+      for (const sp of samplePts) {
+        sr += d[sp];
+        sg += d[sp + 1];
+        sb += d[sp + 2];
+      }
+      const bgR = sr / samplePts.length;
+      const bgG = sg / samplePts.length;
+      const bgB = sb / samplePts.length;
+
+      const isWallPixel = (r, g, b) => {
+        const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+        const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+        if (maxC - minC > 40) return false;
+        const lum = (r + g + b) / 3;
+        if (lum < 188) return false;
+        const dr = r - bgR;
+        const dg = g - bgG;
+        const db = b - bgB;
+        const distSq = dr * dr + dg * dg + db * db;
+        return distSq <= 44 * 44 || (lum >= 218 && maxC - minC <= 32);
+      };
+
       const enqueue = (idx) => {
         if (visited[idx] === 0) {
           visited[idx] = 1;
@@ -104,13 +137,19 @@ function TransparentNamasteVideo({ src, onFallback }) {
         }
       };
 
+      // Top edge (full width) + Left & Right edges (full height)
       for (let x = 0; x < cw; x++) {
         enqueue(x);
-        enqueue((ch - 1) * cw + x);
       }
       for (let y = 0; y < ch; y++) {
         enqueue(y * cw);
         enqueue(y * cw + (cw - 1));
+      }
+      // Bottom edge only outside the center couple silhouette so flood-fill never leaks up ivory pants/skirt
+      for (let x = 0; x < cw; x++) {
+        if (x < cw * 0.24 || x > cw * 0.76) {
+          enqueue((ch - 1) * cw + x);
+        }
       }
 
       while (head < tail) {
@@ -119,10 +158,8 @@ function TransparentNamasteVideo({ src, onFallback }) {
         const r = d[p];
         const g = d[p + 1];
         const b = d[p + 2];
-        const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
-        const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
 
-        if (r >= 224 && g >= 224 && b >= 224 && maxC - minC < 30) {
+        if (isWallPixel(r, g, b)) {
           bgCount++;
           bgMask[idx] = 1;
           d[p + 3] = 0;
@@ -136,29 +173,38 @@ function TransparentNamasteVideo({ src, onFallback }) {
         }
       }
 
-      // If video has no white border background, show native HD <video> directly for maximum clarity
+      // If video has no light border background, show native HD <video> directly for maximum clarity
       if (!hasFrameSent && bgCount < 16) {
         switchedNative = true;
         setUseNativeVideo(true);
         return;
       }
 
-      // Feather 1px fringe along the cutout edge
-      for (let y = 1; y < ch - 1; y++) {
-        const row = y * cw;
-        for (let x = 1; x < cw - 1; x++) {
-          const idx = row + x;
-          if (bgMask[idx] === 0) {
-            const p = idx * 4;
-            const r = d[p];
-            const g = d[p + 1];
-            const b = d[p + 2];
-            const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
-            const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
-            if (r > 200 && g > 200 && b > 200 && maxC - minC < 32) {
-              if (bgMask[idx - 1] || bgMask[idx + 1] || bgMask[idx - cw] || bgMask[idx + cw]) {
-                const lum = (r + g + b) / 3;
-                d[p + 3] = Math.max(0, Math.min(255, Math.round((245 - lum) * 4.5)));
+      // Soften 2px fringe along cutout boundary for smooth, halo-free edges over the mandala
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 1; y < ch - 1; y++) {
+          const row = y * cw;
+          for (let x = 1; x < cw - 1; x++) {
+            const idx = row + x;
+            if (bgMask[idx] === 0) {
+              const p = idx * 4;
+              if (d[p + 3] === 0) continue;
+              const r = d[p];
+              const g = d[p + 1];
+              const b = d[p + 2];
+              const maxC = r > g ? (r > b ? r : b) : g > b ? g : b;
+              const minC = r < g ? (r < b ? r : b) : g < b ? g : b;
+              const lum = (r + g + b) / 3;
+              if (lum >= 180 && maxC - minC <= 42) {
+                if (bgMask[idx - 1] || bgMask[idx + 1] || bgMask[idx - cw] || bgMask[idx + cw]) {
+                  if (pass === 0 && isWallPixel(r, g, b)) {
+                    bgMask[idx] = 1;
+                    d[p + 3] = 0;
+                  } else {
+                    const fade = Math.max(0, Math.min(1, (220 - lum) / 48));
+                    d[p + 3] = Math.round(d[p + 3] * fade);
+                  }
+                }
               }
             }
           }
@@ -251,7 +297,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
         loop
         preload="auto"
         onError={onFallback}
-        className={`w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
+        className={`h-full w-auto max-w-none object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
           useNativeVideo
             ? 'relative z-10 opacity-100'
             : 'pointer-events-none absolute inset-0 opacity-0'
@@ -260,9 +306,9 @@ function TransparentNamasteVideo({ src, onFallback }) {
       {!useNativeVideo && (
         <canvas
           ref={canvasRef}
-          width={415}
-          height={MAX_CANVAS_SIDE}
-          className={`relative z-10 w-full h-full object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
+          width={640}
+          height={360}
+          className={`relative z-10 h-full w-auto max-w-none object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
             hasFrame ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -358,7 +404,7 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
             : { opacity: curtainsParted ? 1 : 0, scale: curtainsParted ? 1 : 0.88, y: 0 }
         }
         transition={{ duration: 0.9, delay: exiting ? 0 : 0.62, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-20 mx-auto w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[28px] bg-[#FAF2E2]/95 bg-card-silk px-5 py-5 sm:px-8 sm:py-7 text-center shadow-[0_32px_95px_rgba(0,0,0,0.58)] border border-[#C89B3C]/70"
+        className="relative z-20 mx-auto w-full max-w-md sm:max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[28px] bg-[#FAF2E2]/95 bg-card-silk px-4 py-5 sm:px-7 sm:py-6 text-center shadow-[0_32px_95px_rgba(0,0,0,0.58)] border border-[#C89B3C]/70"
       >
         <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C89B3C]/40" />
         <CornerOrnament className="pointer-events-none absolute top-3.5 left-3.5 w-7 h-7 text-[#C89B3C]" />
@@ -372,19 +418,19 @@ export default function CurtainWelcomeOverlay({ guest, onComplete }) {
             <span>{t.welcome.badge}</span>
           </div>
 
-          {/* Transparent Background Namaste Stage (NO white box!) */}
-          <div className="mt-3 relative w-60 h-64 sm:w-64 sm:h-72 flex items-center justify-center">
+          {/* Transparent Background Namaste Stage (Full height preserved; wide background trimmed) */}
+          <div className="mt-3 relative w-full max-w-[330px] sm:max-w-[380px] h-[225px] sm:h-[265px] overflow-hidden flex items-center justify-center rounded-2xl">
             {/* Soft golden mandala halo behind the couple */}
             <motion.div
               aria-hidden="true"
               animate={{ rotate: 360 }}
               transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-              className="pointer-events-none absolute inset-2 text-[#C89B3C]/35"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#C89B3C]/35"
             >
-              <MandalaSvg className="w-full h-full" />
+              <MandalaSvg className="w-60 h-60 sm:w-72 sm:h-72" />
             </motion.div>
 
-            <div className="relative z-10 w-full h-full flex items-center justify-center">
+            <div className="relative z-10 w-full h-full flex items-end justify-center">
               {!videoFailed ? (
                 <TransparentNamasteVideo
                   src={coupleNamasteVideo}

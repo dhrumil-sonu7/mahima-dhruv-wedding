@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { CalendarHeart, ChevronDown, HeartHandshake, MapPin, MessageCircle, RotateCcw, Sparkles } from 'lucide-react';
 import couplePhotoDefault from '../../assets/images/couple.jpeg';
+import mdLogo from '../../assets/images/MD_transparent_logo.png';
 import { useLanguage } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scrollToSection';
 import { CornerOrnament, FloralToran, GoldDivider, MandalaSvg } from './MandalaDecor';
@@ -223,10 +224,23 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                 transition={{ duration: 0.6, delay: 0.15 }}
                 className="mx-auto max-w-2xl rounded-2xl bg-[#FFFDF8]/78 px-4 py-4 sm:px-6 sm:py-5 shadow-[0_2px_16px_rgba(255,253,248,0.85)] border border-[#C89B3C]/25"
               >
-                <div className="mx-auto mb-2.5 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-gradient-to-br from-[#5C1020] to-[#32060F] shadow-md">
-                  <span className="font-serif-royal text-lg sm:text-xl font-bold tracking-wider text-[#F4D88A]">
-                    {t.hero.monogram}
-                  </span>
+                {/* Mahima & Dhruv Monogram Logo (from Wedding Card) */}
+                <div className="mx-auto mb-2 flex w-full max-w-[230px] sm:max-w-[290px] items-center justify-center overflow-hidden aspect-[16/10]">
+                  <div
+                    role="img"
+                    aria-label="Mahima & Dhruv monogram"
+                    className="w-[148%] max-w-none shrink-0 aspect-[3/2] -translate-y-[2.5%] bg-gradient-to-b from-[#661224] via-[#4A0D18] to-[#32060F]"
+                    style={{
+                      WebkitMaskImage: `url(${mdLogo})`,
+                      maskImage: `url(${mdLogo})`,
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskPosition: 'center',
+                      maskPosition: 'center',
+                    }}
+                  />
                 </div>
                 <p className="font-serif-royal text-xl sm:text-2xl md:text-[26px] font-bold tracking-wide text-[#3D0813] leading-snug">
                   {t.hero.hosts}
