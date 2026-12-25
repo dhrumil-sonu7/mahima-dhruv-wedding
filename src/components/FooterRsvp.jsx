@@ -67,7 +67,7 @@ export default function FooterRsvp({ guest }) {
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E8C97A]">
                 {tr.complimentsLabel}
               </p>
-              <p className="mt-2 font-serif-royal text-lg sm:text-xl text-[#FAF4E8] font-medium">
+              <p className="mt-2 whitespace-pre-line font-serif-royal text-lg sm:text-xl text-[#FAF4E8] font-medium leading-relaxed">
                 {tr.complimentsNames}
               </p>
               {tr.onBehalfLabel && (
