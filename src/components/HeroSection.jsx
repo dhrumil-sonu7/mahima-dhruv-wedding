@@ -317,24 +317,20 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.35 }}
-                className="mx-auto max-w-lg"
+                className="mx-auto max-w-sm sm:max-w-[400px]"
               >
                 <div className="relative rounded-3xl p-2 bg-gradient-to-br from-[#F4D88A] via-[#C89B3C] to-[#8C6219] shadow-[0_20px_48px_rgba(58,8,18,0.25)]">
                   <div className="overflow-hidden rounded-[20px] bg-[#3D0813]">
                     <div
                       onDoubleClick={handlePhotoDoubleTap}
-                      className="relative overflow-hidden aspect-[4/3] bg-[#2D1418] select-none cursor-pointer"
+                      className="relative overflow-hidden aspect-[3/4] bg-[#2D1418] select-none cursor-pointer"
                       title="Double-click to send love"
                     >
                       <motion.div style={{ scale: coupleZoom }} className="w-full h-full">
                         <img
                           src={couplePhoto}
                           alt="Mahima & Dhruv together"
-                          style={{
-                            objectPosition: '50% 58%',
-                            transform: 'scale(1.3)',
-                            transformOrigin: '24% 50%',
-                          }}
+                          style={{ objectPosition: '50% 26%' }}
                           className="w-full h-full object-cover"
                         />
                       </motion.div>
