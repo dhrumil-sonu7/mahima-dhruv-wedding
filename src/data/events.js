@@ -10,8 +10,7 @@ export const WEDDING_DAYS = [
     vibe: 'Invoking the divine, embracing a beautiful beginning.',
     venueName: 'Suryahans 40-41, Gayatri Nagar',
     venueAddress: 'Near Govindrao Park, Ajwa Road, Vadodara, Gujarat',
-    mapsUrl:
-      'https://www.google.com/maps/dir/?api=1&destination=Suryahans+40-41+Gayatri+Nagar+Near+Govindrao+Park+Ajwa+Road+Vadodara',
+    mapsUrl: 'https://maps.app.goo.gl/XmsdHucq8Va4ef8o8',
     mealNote: 'Followed by Lunch at Suvidhaa Banquet',
     events: [
       {

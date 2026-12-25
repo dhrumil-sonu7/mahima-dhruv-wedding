@@ -439,13 +439,15 @@ export default function HeroSection({ guest, onReplayWelcome }) {
                   “{t.hero.blessingQuote}”
                 </p>
 
-                <div className="mx-auto max-w-2xl rounded-2xl border border-[#C89B3C]/45 bg-[#FFFDF8]/82 px-4 py-4 sm:px-6 sm:py-5 shadow-xs">
+                <div className="mx-auto max-w-2xl rounded-2xl border border-[#C89B3C]/45 bg-[#FFFDF8]/82 px-2.5 py-4 sm:px-6 sm:py-5 shadow-xs">
                   <p className="font-serif-royal text-base sm:text-lg font-bold text-[#5C1020]">
                     {t.hero.grandparentsTitle}
                   </p>
-                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm sm:text-[15px] font-serif-royal font-semibold text-[#3B141A]">
+                  <div className="mt-2.5 grid grid-cols-2 gap-x-2.5 sm:gap-x-6 gap-y-2 text-[clamp(10px,2.8vw,15px)] sm:text-[15px] font-serif-royal font-semibold text-[#3B141A] leading-snug">
                     {t.hero.grandparents.map((gp, idx) => (
-                      <p key={idx}>{gp}</p>
+                      <p key={idx} className="text-center">
+                        {gp}
+                      </p>
                     ))}
                   </div>
                 </div>

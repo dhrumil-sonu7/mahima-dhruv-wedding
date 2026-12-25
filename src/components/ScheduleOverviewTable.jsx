@@ -86,19 +86,19 @@ export default function ScheduleOverviewTable() {
             <tr className="border-b border-[#C89B3C]/50 bg-[#FAF0DC]/85">
               <th
                 scope="col"
-                className="w-[78px] sm:w-[132px] py-2.5 pl-3 pr-2 sm:pl-6 sm:pr-4 text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
+                className="w-[82px] sm:w-[132px] py-2.5 px-2 sm:px-4 align-middle text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
               >
                 {ov.columns.date}
               </th>
               <th
                 scope="col"
-                className="py-2.5 px-2 sm:px-4 text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
+                className="py-2.5 px-2 sm:px-4 align-middle text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
               >
                 {ov.columns.function}
               </th>
               <th
                 scope="col"
-                className="py-2.5 pl-1 pr-2.5 sm:px-5 text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
+                className="py-2.5 px-2 sm:px-4 align-middle text-center font-serif-royal text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#5C1020]"
               >
                 {ov.columns.time}
               </th>
@@ -150,11 +150,11 @@ export default function ScheduleOverviewTable() {
                     {isFirstInGroup && (
                       <td
                         rowSpan={group.items.length}
-                        className={`align-top sm:align-middle py-3.5 pl-3 pr-2 sm:pl-6 sm:pr-4 border-r border-[#C89B3C]/28 ${
+                        className={`align-middle text-center py-3.5 px-2 sm:px-4 border-r border-[#C89B3C]/28 ${
                           !isLastGroup ? 'border-b border-[#C89B3C]/50' : ''
                         }`}
                       >
-                        <div className="inline-flex flex-col items-center justify-center rounded-xl border border-[#C89B3C]/45 bg-[#FFFDF8] px-2 py-1.5 sm:px-3.5 sm:py-2 min-w-[60px] sm:min-w-[88px] shadow-[0_2px_8px_rgba(92,16,32,0.06)]">
+                        <div className="mx-auto inline-flex flex-col items-center justify-center rounded-xl border border-[#C89B3C]/45 bg-[#FFFDF8] px-2 py-1.5 sm:px-3.5 sm:py-2 min-w-[60px] sm:min-w-[88px] shadow-[0_2px_8px_rgba(92,16,32,0.06)]">
                           <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] text-[#9E7322] leading-tight">
                             {dateMeta.weekday}
                           </span>
@@ -171,12 +171,12 @@ export default function ScheduleOverviewTable() {
                     {/* Function Title + Venue */}
                     <td className={`py-3 px-2 sm:py-3.5 sm:px-4 align-middle text-center ${rowBorder}`}>
                       <div className="flex flex-col items-center justify-center gap-0.5">
-                        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                        <div className="inline-flex max-w-full flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
                           <span
                             aria-hidden="true"
-                            className={`h-2.5 w-2.5 shrink-0 rounded-full ring-4 ${accent.dot}`}
+                            className={`h-2 w-2 sm:h-2.5 sm:w-2.5 shrink-0 rounded-full ring-[3px] sm:ring-4 ${accent.dot}`}
                           />
-                          <span className="font-serif-royal text-[16px] sm:text-xl font-bold text-[#2B1116] leading-tight group-hover:text-[#5C1020] transition-colors">
+                          <span className="min-w-0 font-serif-royal text-[14.5px] sm:text-xl font-bold text-[#2B1116] leading-tight text-center group-hover:text-[#5C1020] transition-colors">
                             {locDay?.title || day.title}
                           </span>
                           <ChevronRight
@@ -201,7 +201,7 @@ export default function ScheduleOverviewTable() {
                     </td>
 
                     {/* Paired Rituals & Timings */}
-                    <td className={`py-3 pl-1 pr-2.5 sm:py-3.5 sm:px-5 align-middle text-center ${rowBorder}`}>
+                    <td className={`py-3 px-2 sm:py-3.5 sm:px-4 align-middle text-center ${rowBorder}`}>
                       <ul className="space-y-1.5">
                         {day.events.map((ev) => {
                           const locEv = locDay?.events?.[ev.id];

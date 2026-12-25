@@ -8,12 +8,12 @@ export const TRANSLATIONS = {
   en: {
     gate: {
       mantra: '|| Jay Shree Ganeshay Namah ||',
-      invitedPrefix: 'You are cordially invited to the Shubh Vivah of',
+      invitedPrefix: 'You are cordially invited to the Wedding of',
       coupleNames: 'Mahima & Dhruv',
       brideShort: 'Mahima',
       joiner: '&',
       groomShort: 'Dhruv',
-      datePlace: '30 Jan – 2 Feb 2027 · Vadodara, Gujarat',
+      datePlace: '30 Jan – 2 Feb 2027 | Vadodara, Gujarat',
       inputLabel: 'Enter Your Personalized Invite Code',
       placeholder: '',
       hint: 'All invite codes are strictly lowercase.',
@@ -30,8 +30,8 @@ export const TRANSLATIONS = {
     },
     header: {
       ganesha: '|| Jay Shree Ganeshay Namah ||',
-      leftInvocations: ['|| Shree Gurudev Dutt ||', '|| Shree Shantinathaya Namaha ||'],
-      rightInvocations: ['|| Shree Mahalaxmiji Namah ||', '|| Shree Shankaraya Namah ||'],
+      leftInvocations: ['|| Jay Shree Gurudev Dutt ||'],
+      rightInvocations: ['|| Shree Mahalaxmiji Namah ||'],
     },
     hero: {
       warmestWelcome: 'Warmest Welcome to',
@@ -39,8 +39,8 @@ export const TRANSLATIONS = {
       replayWelcome: 'Replay Welcome',
       crestTitle: '✦  Wedding Invite  ✦',
       monogram: 'MD',
-      leftInvocations: ['|| Shree Gurudev Dutt ||', '|| Shree Shantinathaya Namaha ||'],
-      rightInvocations: ['|| Shree Mahalaxmiji Namah ||', '|| Shree Shankaraya Namah ||'],
+      leftInvocations: ['|| Jay Shree Gurudev Dutt ||'],
+      rightInvocations: ['|| Shree Mahalaxmiji Namah ||'],
       hosts: 'NUTAN & HIREN SHUKLA',
       requestLine:
         'Cordially invites you to grace the joyous wedding celebration of their beloved daughter',
@@ -367,12 +367,12 @@ export const TRANSLATIONS = {
   gu: {
     gate: {
       mantra: '|| જય શ્રી ગણેશાય નમઃ ||',
-      invitedPrefix: 'આપશ્રીને સ્નેહભર્યું આમંત્રણ છે શુભ વિવાહમાં',
+      invitedPrefix: 'આપશ્રીને સ્નેહભર્યું આમંત્રણ છે લગ્ન પ્રસંગમાં',
       coupleNames: 'મહિમા અને ધ્રુવ',
       brideShort: 'મહિમા',
       joiner: 'અને',
       groomShort: 'ધ્રુવ',
-      datePlace: '૩૦ જાન્યુઆરી – ૨ ફેબ્રુઆરી ૨૦૨૭ · વડોદરા, ગુજરાત',
+      datePlace: '૩૦ જાન્યુઆરી – ૨ ફેબ્રુઆરી ૨૦૨૭ | વડોદરા, ગુજરાત',
       inputLabel: 'આપનો પર્સનલાઇઝ્ડ ઇન્વાઇટ કોડ દાખલ કરો',
       placeholder: '',
       hint: 'બધા ઇન્વાઇટ કોડ ફક્ત નાના અંગ્રેજી અક્ષરોમાં (lowercase) છે.',
@@ -392,8 +392,8 @@ export const TRANSLATIONS = {
     },
     header: {
       ganesha: '|| જય શ્રી ગણેશાય નમઃ ||',
-      leftInvocations: ['|| શ્રી ગુરુદેવ દત્ત ||', '|| શ્રી શાંતિનાથાય નમઃ ||'],
-      rightInvocations: ['|| શ્રી મહાલક્ષ્મીજી નમઃ ||', '|| શ્રી શંકરાય નમઃ ||'],
+      leftInvocations: ['|| જય શ્રી ગુરુદેવ દત્ત ||'],
+      rightInvocations: ['|| શ્રી મહાલક્ષ્મીજી નમઃ ||'],
     },
     hero: {
       warmestWelcome: 'હાર્દિક સ્વાગત છે',
@@ -401,8 +401,8 @@ export const TRANSLATIONS = {
       replayWelcome: 'સ્વાગત ફરી જુઓ',
       crestTitle: '✦  લગ્ન નિમંત્રણ  ✦',
       monogram: 'MD',
-      leftInvocations: ['|| શ્રી ગુરુદેવ દત્ત ||', '|| શ્રી શાંતિનાથાય નમઃ ||'],
-      rightInvocations: ['|| શ્રી મહાલક્ષ્મીજી નમઃ ||', '|| શ્રી શંકરાય નમઃ ||'],
+      leftInvocations: ['|| જય શ્રી ગુરુદેવ દત્ત ||'],
+      rightInvocations: ['|| શ્રી મહાલક્ષ્મીજી નમઃ ||'],
       hosts: 'નુતન અને હિરેન શુક્લા',
       requestLine:
         'સહર્ષ આમંત્રણ આપે છે તેમની સુપુત્રીના શુભ વિવાહ ઉત્સવમાં આપશ્રીની ગૌરવમય ઉપસ્થિતિ માટે',
@@ -730,12 +730,12 @@ export const TRANSLATIONS = {
   hi: {
     gate: {
       mantra: '|| जय श्री गणेशाय नमः ||',
-      invitedPrefix: 'आपको सादर आमंत्रित किया जाता है शुभ विवाह समारोह में',
+      invitedPrefix: 'आपको सादर आमंत्रित किया जाता है विवाह समारोह में',
       coupleNames: 'महिमा और ध्रुव',
       brideShort: 'महिमा',
       joiner: 'एवं',
       groomShort: 'ध्रुव',
-      datePlace: '30 जनवरी – 2 फरवरी 2027 · वडोदरा, गुजरात',
+      datePlace: '30 जनवरी – 2 फरवरी 2027 | वडोदरा, गुजरात',
       inputLabel: 'अपना पर्सनलाइज़्ड इनवाइट कोड दर्ज करें',
       placeholder: '',
       hint: 'सभी इनवाइट कोड केवल छोटे अंग्रेजी अक्षरों (lowercase) में हैं।',
@@ -755,8 +755,8 @@ export const TRANSLATIONS = {
     },
     header: {
       ganesha: '|| जय श्री गणेशाय नमः ||',
-      leftInvocations: ['|| श्री गुरुदेव दत्त ||', '|| श्री शांतिनाथाय नमः ||'],
-      rightInvocations: ['|| श्री महालक्ष्मीजी नमः ||', '|| श्री शंकराय नमः ||'],
+      leftInvocations: ['|| जय श्री गुरुदेव दत्त ||'],
+      rightInvocations: ['|| श्री महालक्ष्मीजी नमः ||'],
     },
     hero: {
       warmestWelcome: 'हार्दिक स्वागत है',
@@ -764,8 +764,8 @@ export const TRANSLATIONS = {
       replayWelcome: 'स्वागत फिर देखें',
       crestTitle: '✦  विवाह निमंत्रण  ✦',
       monogram: 'MD',
-      leftInvocations: ['|| श्री गुरुदेव दत्त ||', '|| श्री शांतिनाथाय नमः ||'],
-      rightInvocations: ['|| श्री महालक्ष्मीजी नमः ||', '|| श्री शंकराय नमः ||'],
+      leftInvocations: ['|| जय श्री गुरुदेव दत्त ||'],
+      rightInvocations: ['|| श्री महालक्ष्मीजी नमः ||'],
       hosts: 'नूतन एवं हिरेन शुक्ला',
       requestLine:
         'अपनी सुपुत्री के आनंदमय विवाह समारोह में आपकी गरिमामयी उपस्थिति हेतु सादर आमंत्रित करते हैं',
