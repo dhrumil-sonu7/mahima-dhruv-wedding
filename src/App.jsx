@@ -86,7 +86,7 @@ function AppContent() {
   const [phase, setPhase] = useState(initial.phase); // 'gate' | 'welcome' | 'main' | 'host'
   const [mainSectionsReady, setMainSectionsReady] = useState(initial.phase === 'main');
   const [welcomeKey, setWelcomeKey] = useState(0);
-  const [musicMuted, setMusicMuted] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
   const wasPlayingBeforeRecordRef = useRef(false);
   const userMutedRef = useRef(false);
   const actualPlayingRef = useRef(false);
@@ -108,6 +108,7 @@ function AppContent() {
       if (!listenersAttached) return;
       listenersAttached = false;
       window.removeEventListener('touchstart', handleFirstInteraction, true);
+      window.removeEventListener('touchend', handleFirstInteraction, true);
       window.removeEventListener('pointerdown', handleFirstInteraction, true);
       window.removeEventListener('click', handleFirstInteraction, true);
       window.removeEventListener('keydown', handleFirstInteraction, true);
@@ -116,14 +117,16 @@ function AppContent() {
 
     let gesturePlayPending = false;
     const tryStartAudio = async (fromGesture = false) => {
-      if (cancelled || userMutedRef.current || actualPlayingRef.current) return false;
+      if (cancelled || userMutedRef.current) return false;
+      if (actualPlayingRef.current && controller.isRunning()) return true;
       if (fromGesture && gesturePlayPending) return false;
       if (fromGesture) gesturePlayPending = true;
       try {
         const ok = await controller.play();
-        if (!cancelled && ok) {
-          actualPlayingRef.current = true;
-          removeGestureListeners();
+        if (!cancelled) {
+          actualPlayingRef.current = ok;
+          setMusicPlaying(ok);
+          if (ok) removeGestureListeners();
         }
         return ok;
       } finally {
@@ -132,7 +135,11 @@ function AppContent() {
     };
 
     function handleFirstInteraction(e) {
-      if (userMutedRef.current || actualPlayingRef.current) {
+      if (userMutedRef.current) {
+        removeGestureListeners();
+        return;
+      }
+      if (actualPlayingRef.current && controller.isRunning()) {
         removeGestureListeners();
         return;
       }
@@ -142,20 +149,46 @@ function AppContent() {
       tryStartAudio(true);
     }
 
-    // Attach gesture listeners immediately so even a tap right after load starts audio with zero delay,
-    // and remove them automatically if initial autoplay already succeeds.
+    const handleVisibilityOrReturn = () => {
+      if (cancelled || document.visibilityState !== 'visible' || userMutedRef.current) return;
+      if (actualPlayingRef.current && !controller.isRunning()) {
+        controller.resumeIfInterrupted().then((ok) => {
+          if (!cancelled) {
+            actualPlayingRef.current = ok;
+            setMusicPlaying(ok);
+            if (!ok) {
+              // Re-arm gesture listeners if browser suspended playback in background
+              if (!listenersAttached) {
+                listenersAttached = true;
+                window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
+                window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
+                window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
+                window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+              }
+            }
+          }
+        });
+      }
+    };
+
+    // Attach gesture listeners immediately (including touchend for iOS Safari)
     listenersAttached = true;
     window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
     window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
     window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
     window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
     window.addEventListener('focusin', handleFirstInteraction, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityOrReturn);
+    window.addEventListener('pageshow', handleVisibilityOrReturn);
 
     tryStartAudio();
 
     return () => {
       cancelled = true;
       removeGestureListeners();
+      document.removeEventListener('visibilitychange', handleVisibilityOrReturn);
+      window.removeEventListener('pageshow', handleVisibilityOrReturn);
       controller.destroy();
     };
   }, [initial.isHostVault]);
@@ -195,20 +228,18 @@ function AppContent() {
 
   const toggleMusic = useCallback(async () => {
     if (!audioRef.current) return;
-    if (!musicMuted) {
+    if (musicPlaying && audioRef.current.isRunning()) {
       userMutedRef.current = true;
       actualPlayingRef.current = false;
       audioRef.current.pause();
-      setMusicMuted(true);
+      setMusicPlaying(false);
     } else {
       userMutedRef.current = false;
-      setMusicMuted(false);
       const ok = await audioRef.current.play();
-      if (ok) {
-        actualPlayingRef.current = true;
-      }
+      actualPlayingRef.current = ok;
+      setMusicPlaying(ok);
     }
-  }, [musicMuted]);
+  }, [musicPlaying]);
 
   useEffect(() => {
     if (phase !== 'main') {
@@ -241,9 +272,10 @@ function AppContent() {
     setGuest(unlockedGuest);
     setWelcomeKey((k) => k + 1);
     setPhase('welcome');
-    if (audioRef.current && !userMutedRef.current && !actualPlayingRef.current) {
+    if (audioRef.current && !userMutedRef.current && (!actualPlayingRef.current || !audioRef.current.isRunning())) {
       const ok = await audioRef.current.play();
-      if (ok) actualPlayingRef.current = true;
+      actualPlayingRef.current = ok;
+      setMusicPlaying(ok);
     }
   }, []);
 
@@ -259,19 +291,19 @@ function AppContent() {
   }, []);
 
   const handleBeforeMediaRecord = useCallback(() => {
-    wasPlayingBeforeRecordRef.current = !musicMuted && actualPlayingRef.current;
+    wasPlayingBeforeRecordRef.current = musicPlaying && actualPlayingRef.current;
     if (actualPlayingRef.current && audioRef.current) {
       actualPlayingRef.current = false;
       audioRef.current.pause();
-      setMusicMuted(true);
+      setMusicPlaying(false);
     }
-  }, [musicMuted]);
+  }, [musicPlaying]);
 
   const handleAfterMediaRecord = useCallback(async () => {
     if (wasPlayingBeforeRecordRef.current && audioRef.current && !userMutedRef.current) {
-      setMusicMuted(false);
       const ok = await audioRef.current.play();
-      if (ok) actualPlayingRef.current = true;
+      actualPlayingRef.current = ok;
+      setMusicPlaying(ok);
     }
   }, []);
 
@@ -341,7 +373,7 @@ function AppContent() {
           </AnimatePresence>
         </>
       )}
-      <MusicToggle playing={!musicMuted} onToggle={toggleMusic} />
+      <MusicToggle playing={musicPlaying} onToggle={toggleMusic} />
     </MotionConfig>
   );
 }
