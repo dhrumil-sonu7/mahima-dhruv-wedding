@@ -57,7 +57,7 @@ export const WEDDING_DAYS = [
     fullDate: 'Saturday, 30th January 2027',
     title: 'Mehendi Rasam',
     subtitle: 'Mehendi & Dinner',
-    vibe: 'Where henna meets heritage and Traditions bloom into celebration.',
+    vibe: 'Where henna meets heritage and\nTraditions bloom into celebration.',
     venueName: 'Suvidhaa Banquet',
     venueAddress: '2nd Floor, Zavernagar, Waghodiya Road, Vadodara, Gujarat',
     mapsUrl:
