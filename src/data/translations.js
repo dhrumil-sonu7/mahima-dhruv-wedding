@@ -137,12 +137,12 @@ export const TRANSLATIONS = {
             'ganesh-sthapana': {
               name: 'Ganesh Sthapana',
               time: '9:15 AM',
-              note: 'Invoking Lord Ganesh for an auspicious beginning',
+              note: 'Welcoming Vighnaharta to bless every step ahead',
             },
             'mandap-muhrat': {
               name: 'Mandap Muhrat',
               time: '10:00 AM',
-              note: 'Sanctifying the wedding pavilion',
+              note: 'First pillars raised in prayers, rituals & family joy',
             },
             'day1-lunch': {
               name: 'Followed by Lunch',
@@ -178,12 +178,12 @@ export const TRANSLATIONS = {
             mehendi: {
               name: 'Mehendi',
               time: '4:00 PM',
-              note: 'Where henna meets heritage & celebration blooms',
+              note: 'Intricate bridal swirls, folk tunes & fragrant palms',
             },
             'day2-dinner': {
               name: 'Followed by Dinner',
               time: 'After Mehendi',
-              note: 'Festive evening dinner with family & loved ones',
+              note: 'Savoring festive flavors under warm emerald lights',
             },
           },
         },
@@ -203,17 +203,17 @@ export const TRANSLATIONS = {
             grahshanti: {
               name: 'Grahshanti',
               time: '9:30 AM',
-              note: 'Sacred prayers for peace, harmony & blessings',
+              note: 'Vedic chants invoking peace, grace & good fortune',
             },
             haldi: {
               name: 'Haldi',
               time: '11:30 AM',
-              note: 'A joyful celebration in hues of sunshine',
+              note: 'Marigold petals, turmeric laughter & sunlit blessings',
             },
             'day3-lunch': {
               name: 'Followed by Lunch',
               time: 'After Haldi',
-              note: 'Warm celebratory lunch with family & friends',
+              note: 'A cheerful afternoon spread brimming with warmth',
             },
           },
         },
@@ -238,12 +238,12 @@ export const TRANSLATIONS = {
             sangeet: {
               name: 'Sangeet',
               time: '7:00 PM Onwards',
-              note: 'An enchanting evening of melodies, dance & celebration',
+              note: 'Twirling lehengas, live beats & memories on the dance floor',
             },
             'day4-dinner': {
               name: 'Followed by Dinner',
               time: 'Evening Feast',
-              note: 'Celebratory dinner with family & friends',
+              note: 'Starlit dining and toasts to forever together',
             },
           },
         },
@@ -265,17 +265,17 @@ export const TRANSLATIONS = {
             'jaan-swagat': {
               name: 'Jaan Swagat',
               time: '6:00 PM',
-              note: 'Joyfully welcoming the groom & baraat',
+              note: 'Dhol rhythms, floral showers & a royal welcome to Dhruv',
             },
             'hast-melap': {
               name: 'Hast Melap',
               time: '7:30 PM',
-              note: 'Sacred joining of hands in eternal union',
+              note: 'Seven sacred promises as two souls become one',
             },
             'day5-dinner': {
               name: 'Followed by Dinner',
               time: 'Wedding Feast',
-              note: 'Grand wedding dinner celebrating Mahima & Dhruv',
+              note: "A royal banquet celebrating Mahima & Dhruv's new chapter",
             },
           },
         },
@@ -499,12 +499,12 @@ export const TRANSLATIONS = {
             'ganesh-sthapana': {
               name: 'ગણેશ સ્થાપના',
               time: 'સવારે 9:15 AM',
-              note: 'શુભ કાર્યના નિર્વિઘ્ન આરંભ માટે શ્રી ગણેશ સ્થાપન',
+              note: 'વિઘ્નહર્તાના આશીર્વાદ સાથે દરેક ડગલે શુભારંભ',
             },
             'mandap-muhrat': {
               name: 'મંડપ મુહૂર્ત',
               time: 'સવારે 10:00 AM',
-              note: 'વિવાહ મંડપની પવિત્ર સ્થાપના',
+              note: 'મંત્રોચ્ચાર અને પરિવારના ઉલ્લાસ સાથે મંડપના પ્રથમ સ્તંભ',
             },
             'day1-lunch': {
               name: 'ત્યારબાદ ભોજન',
@@ -540,12 +540,12 @@ export const TRANSLATIONS = {
             mehendi: {
               name: 'મહેંદી',
               time: 'સાંજે 4:00 PM',
-              note: 'મહેંદીની સુગંધ અને આનંદમય ઉજવણી',
+              note: 'સુંદર ભાત, લોકગીતોની મીઠાશ અને મહેંકતી હથેળીઓ',
             },
             'day2-dinner': {
               name: 'ત્યારબાદ ભોજન સમારંભ',
               time: 'મહેંદી બાદ',
-              note: 'પરિવાર અને સ્નેહીજનો સાથે સ્વાદિષ્ટ રાત્રિ ભોજન',
+              note: 'લીલીછમ રોશનીમાં સ્વાદિષ્ટ પકવાનોની મોજ',
             },
           },
         },
@@ -565,17 +565,17 @@ export const TRANSLATIONS = {
             grahshanti: {
               name: 'ગ્રહશાંતિ',
               time: 'સવારે 9:30 AM',
-              note: 'સુખ, શાંતિ અને સમૃદ્ધિ માટે પવિત્ર પૂજન',
+              note: 'શાંતિ, સૌભાગ્ય અને સુખ માટે વૈદિક મંત્રોનું પઠન',
             },
             haldi: {
               name: 'હલ્દી',
               time: 'સવારે 11:30 AM',
-              note: 'પીઠીના સોનેરી રંગમાં આનંદોત્સવ',
+              note: 'ગલગોટાની વર્ષા, હળદરનું હાસ્ય અને સોનેરી આશીર્વાદ',
             },
             'day3-lunch': {
               name: 'ત્યારબાદ ભોજન સમારંભ',
               time: 'હલ્દી બાદ',
-              note: 'પરિવાર અને મિત્રો સાથે સ્નેહ ભોજન',
+              note: 'આનંદ અને સ્નેહથી સજેલું બપોરનું સ્વાદિષ્ટ ભોજન',
             },
           },
         },
@@ -600,12 +600,12 @@ export const TRANSLATIONS = {
             sangeet: {
               name: 'સંગીત',
               time: 'સાંજે 7:00 PM થી',
-              note: 'સંગીત, નૃત્ય અને ઉલ્લાસભરી સાંજ',
+              note: 'ઘૂમતા લહેંગા, લાઇવ તાલ અને નૃત્યની યાદગાર પળો',
             },
             'day4-dinner': {
               name: 'ત્યારબાદ ભોજન સમારંભ',
               time: 'રાત્રિ ભોજન',
-              note: 'પરિવાર અને સ્નેહીજનો સાથે ભોજન સમારંભ',
+              note: 'તારાઓની છાંયમાં સ્વાદ અને અનંત સાથની શુભેચ્છાઓ',
             },
           },
         },
@@ -627,17 +627,17 @@ export const TRANSLATIONS = {
             'jaan-swagat': {
               name: 'જાન સ્વાગત',
               time: 'સાંજે 6:00 PM',
-              note: 'વરરાજા અને જાનનું હાર્દિક સ્વાગત',
+              note: 'ઢોલના તાલ, પુષ્પવર્ષા અને ધ્રુવનું શાહી સ્વાગત',
             },
             'hast-melap': {
               name: 'હસ્ત મેળાપ',
               time: 'સાંજે 7:30 PM',
-              note: 'પવિત્ર મંત્રોચ્ચાર સાથે શુભ હસ્ત મેળાપ',
+              note: 'સાત પવિત્ર વચનો સાથે બે આત્માઓનું અતૂટ મિલન',
             },
             'day5-dinner': {
               name: 'ત્યારબાદ ભોજન સમારંભ',
               time: 'લગ્ન ભોજન',
-              note: 'મહિમા અને ધ્રુવના શુભ વિવાહ નિમિત્તે ભવ્ય ભોજન',
+              note: 'મહિમા અને ધ્રુવના નવા અધ્યાયની ઉજવણી કરતું શાહી ભોજન',
             },
           },
         },
@@ -862,12 +862,12 @@ export const TRANSLATIONS = {
             'ganesh-sthapana': {
               name: 'गणेश स्थापना',
               time: 'प्रातः 9:15 AM',
-              note: 'शुभ कार्य के निर्विघ्न आरंभ हेतु श्री गणेश पूजन',
+              note: 'विघ्नहर्ता के आशीर्वाद से हर कदम की पावन शुरुआत',
             },
             'mandap-muhrat': {
               name: 'मंडप मुहूर्त',
               time: 'प्रातः 10:00 AM',
-              note: 'विवाह मंडप की पावन स्थापना',
+              note: 'मंत्रोच्चार और परिवार के उल्लास संग मंडप के प्रथम स्तंभ',
             },
             'day1-lunch': {
               name: 'तत्पश्चात स्नेह भोज',
@@ -903,12 +903,12 @@ export const TRANSLATIONS = {
             mehendi: {
               name: 'मेहंदी',
               time: 'शाम 4:00 PM',
-              note: 'मेहंदी की रंगत और आनंदमयी उत्सव',
+              note: 'सुंदर बेल-बूटे, लोकगीतों की मिठास और महकती हथेलियाँ',
             },
             'day2-dinner': {
               name: 'तत्पश्चात रात्रिभोज',
               time: 'मेहंदी के पश्चात',
-              note: 'परिवार और प्रियजनों के साथ उत्सवपूर्ण रात्रिभोज',
+              note: 'सुनहरी हरी रोशनी के बीच लज़ीज़ व्यंजनों का आनंद',
             },
           },
         },
@@ -928,17 +928,17 @@ export const TRANSLATIONS = {
             grahshanti: {
               name: 'ग्रहशांति',
               time: 'प्रातः 9:30 AM',
-              note: 'सुख, शांति और समृद्धि हेतु पावन अनुष्ठान',
+              note: 'शांति, सौभाग्य और मंगलकामनाओं के वैदिक मंत्र',
             },
             haldi: {
               name: 'हल्दी',
               time: 'प्रातः 11:30 AM',
-              note: 'हल्दी के सुनहरे रंगों में उल्लासपूर्ण उत्सव',
+              note: 'गेंदे की पंखुड़ियाँ, हल्दी की हँसी और सुनहरे आशीर्वाद',
             },
             'day3-lunch': {
               name: 'तत्पश्चात स्नेह भोज',
               time: 'हल्दी के पश्चात',
-              note: 'परिवार एवं मित्रों के साथ दोपहर का प्रीतिभोज',
+              note: 'अपनों की गरमाहट से सजी दोपहर की दावत',
             },
           },
         },
@@ -963,12 +963,12 @@ export const TRANSLATIONS = {
             sangeet: {
               name: 'संगीत',
               time: 'शाम 7:00 PM से',
-              note: 'मधुर गीतों, नृत्य एवं उल्लास से सजी शाम',
+              note: 'थिरकते कदम, लाइव ताल और डांस फ्लोर की यादें',
             },
             'day4-dinner': {
               name: 'तत्पश्चात रात्रिभोज',
               time: 'संध्या प्रीतिभोज',
-              note: 'परिवार एवं मित्रों के साथ उत्सवपूर्ण भोज',
+              note: 'तारों भरी शाम में दावत और अनंत साथ की बधाई',
             },
           },
         },
@@ -990,17 +990,17 @@ export const TRANSLATIONS = {
             'jaan-swagat': {
               name: 'जान स्वागत',
               time: 'शाम 6:00 PM',
-              note: 'वर एवं बारात का हार्दिक स्वागत',
+              note: 'ढोल की थाप, पुष्पवर्षा और ध्रुव का शाही स्वागत',
             },
             'hast-melap': {
               name: 'हस्त मिलाप',
               time: 'शाम 7:30 PM',
-              note: 'पावन वैदिक मंत्रोच्चार के साथ शुभ हस्त मिलाप',
+              note: 'सात पावन वचनों संग दो आत्माओं का अटूट मिलन',
             },
             'day5-dinner': {
               name: 'तत्पश्चात प्रीतिभोज',
               time: 'विवाह भोज',
-              note: 'महिमा और ध्रुव के शुभ विवाह के उपलक्ष्य में भव्य भोज',
+              note: 'महिमा और ध्रुव के नए अध्याय के सम्मान में शाही भोज',
             },
           },
         },
