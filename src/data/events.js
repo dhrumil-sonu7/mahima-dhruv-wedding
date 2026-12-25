@@ -7,11 +7,11 @@ export const WEDDING_DAYS = [
     fullDate: 'Saturday, 30th January 2027',
     title: 'Manglik Prasang',
     subtitle: 'Ganesh Sthapana & Mandap Muhrat',
-    vibe: 'Invoking the divine, embracing a beautiful beginning.',
+    vibe: 'Invoking the divine,\nembracing a beautiful beginning.',
     venueName: 'Suryahans 40-41, Gayatri Nagar',
     venueAddress: 'Near Govindrao Park, Ajwa Road, Vadodara, Gujarat',
     mapsUrl: 'https://maps.app.goo.gl/XmsdHucq8Va4ef8o8',
-    mealNote: 'Followed by Lunch at Suvidhaa Banquet',
+    mealNote: 'Followed by Lunch\nAt Suvidhaa Banquet',
     events: [
       {
         id: 'ganesh-sthapana',

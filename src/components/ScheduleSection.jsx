@@ -288,11 +288,11 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
               >
                 {locDay?.subtitle || day.subtitle}
               </span>
-              <p className="mt-3.5 mx-auto max-w-2xl font-serif-royal italic text-lg sm:text-xl font-medium text-[#321016] leading-relaxed">
+              <p className="mt-3.5 mx-auto max-w-2xl whitespace-pre-line font-serif-royal italic text-lg sm:text-xl font-medium text-[#321016] leading-relaxed">
                 “{locDay?.vibe || day.vibe}”
               </p>
               {(locDay?.mealNote || day.mealNote) && (
-                <p className="mt-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#7A162A]">
+                <p className="mt-2.5 whitespace-pre-line text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#7A162A] leading-relaxed">
                   {locDay?.mealNote || day.mealNote}
                 </p>
               )}
