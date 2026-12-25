@@ -18,7 +18,7 @@ export const WEDDING_DAYS = [
         name: 'Ganesh Sthapana',
         time: '9:15 AM',
         icon: 'ganesh',
-        note: 'Invoking Lord Ganesha for an auspicious beginning',
+        note: 'Invoking Lord Ganesh for an auspicious beginning',
       },
       {
         id: 'mandap-muhrat',
@@ -31,6 +31,9 @@ export const WEDDING_DAYS = [
         id: 'day1-lunch',
         name: 'Followed by Lunch',
         time: 'At Suvidhaa Banquet',
+        badgeType: 'location',
+        badgeMapsUrl:
+          'https://www.google.com/maps/dir/?api=1&destination=Suvidhaa+Banquet+Zavernagar+Waghodiya+Road+Vadodara',
         icon: 'dinner',
         note: '2nd Floor, Zavernagar, Waghodiya Road, Vadodara',
       },

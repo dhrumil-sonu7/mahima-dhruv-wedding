@@ -338,12 +338,33 @@ function ScrollDayCard({ day, index, openCalMenuId, setOpenCalMenuId, downloaded
                         </h4>
                         <p className="text-sm text-[#4A252A]">{locEv?.note || ev.note}</p>
                       </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold shadow-xs ${theme.timePill}`}
-                      >
-                        <Clock className="w-3.5 h-3.5 text-[#F4D88A]" aria-hidden="true" />
-                        <span>{locEv?.time || ev.time}</span>
-                      </span>
+                      {ev.badgeType === 'location' ? (
+                        ev.badgeMapsUrl ? (
+                          <a
+                            href={ev.badgeMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`cursor-pointer inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold shadow-xs hover:brightness-110 transition-all ${theme.timePill}`}
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-[#F4D88A]" aria-hidden="true" />
+                            <span>{locEv?.time || ev.time}</span>
+                          </a>
+                        ) : (
+                          <span
+                            className={`inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold shadow-xs ${theme.timePill}`}
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-[#F4D88A]" aria-hidden="true" />
+                            <span>{locEv?.time || ev.time}</span>
+                          </span>
+                        )
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-1.5 self-start sm:self-center shrink-0 rounded-full px-3.5 py-1 text-xs font-semibold shadow-xs ${theme.timePill}`}
+                        >
+                          <Clock className="w-3.5 h-3.5 text-[#F4D88A]" aria-hidden="true" />
+                          <span>{locEv?.time || ev.time}</span>
+                        </span>
+                      )}
                     </div>
                   </motion.li>
                   );

@@ -137,7 +137,7 @@ export const TRANSLATIONS = {
             'ganesh-sthapana': {
               name: 'Ganesh Sthapana',
               time: '9:15 AM',
-              note: 'Invoking Lord Ganesha for an auspicious beginning',
+              note: 'Invoking Lord Ganesh for an auspicious beginning',
             },
             'mandap-muhrat': {
               name: 'Mandap Muhrat',
@@ -312,7 +312,7 @@ export const TRANSLATIONS = {
       textSub: 'Type a heartfelt note or tap a quick wish below to customize.',
       textPlaceholder: 'Write your blessings, advice, or warm wishes for Mahima & Dhruv...',
       quickPresets: [
-        'May Lord Ganesha shower endless joy, love and harmony on Mahima & Dhruv!',
+        'May Lord Ganesh shower endless joy, love and harmony on Mahima & Dhruv!',
         'Wishing you both a lifetime of love, respect, laughter and beautiful togetherness.',
         'Heartfelt congratulations to the Shukla & Haribhakti families on this Shubh Vivah!',
       ],

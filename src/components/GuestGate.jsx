@@ -260,7 +260,7 @@ export default function GuestGate({ initialCode = '', initialError = '', onPrepa
               >
                 <img
                   src={ganeshaIdolImg}
-                  alt="Lord Ganesha Idol"
+                  alt="Lord Ganesh Idol"
                   className="w-full h-full object-contain mix-blend-multiply"
                 />
               </motion.div>

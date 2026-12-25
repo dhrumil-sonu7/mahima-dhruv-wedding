@@ -213,11 +213,34 @@ export default function ScheduleOverviewTable() {
                               <span className="text-[11px] sm:text-xs font-medium text-[#4A252A] leading-tight text-center">
                                 {locEv?.name || ev.name}
                               </span>
-                              <span
-                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold leading-tight whitespace-nowrap shadow-xs tabular-nums ${accent.pill}`}
-                              >
-                                {locEv?.time || ev.time}
-                              </span>
+                              {ev.badgeType === 'location' ? (
+                                ev.badgeMapsUrl ? (
+                                  <a
+                                    href={ev.badgeMapsUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    onKeyDown={(e) => e.stopPropagation()}
+                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold leading-tight whitespace-nowrap shadow-xs hover:brightness-110 transition-all ${accent.pill}`}
+                                  >
+                                    <MapPin className="w-2.5 h-2.5 shrink-0 text-[#F4D88A]" aria-hidden="true" />
+                                    <span>{locEv?.time || ev.time}</span>
+                                  </a>
+                                ) : (
+                                  <span
+                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold leading-tight whitespace-nowrap shadow-xs ${accent.pill}`}
+                                  >
+                                    <MapPin className="w-2.5 h-2.5 shrink-0 text-[#F4D88A]" aria-hidden="true" />
+                                    <span>{locEv?.time || ev.time}</span>
+                                  </span>
+                                )
+                              ) : (
+                                <span
+                                  className={`inline-block rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold leading-tight whitespace-nowrap shadow-xs tabular-nums ${accent.pill}`}
+                                >
+                                  {locEv?.time || ev.time}
+                                </span>
+                              )}
                             </li>
                           );
                         })}

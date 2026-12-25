@@ -149,7 +149,7 @@ export default function SacredHeader({ navReady = true }) {
             ))}
           </motion.div>
 
-          {/* Center: Ganesha Idol + Jay Shree Ganeshay Namah */}
+          {/* Center: Ganesh Idol + Jay Shree Ganeshay Namah */}
           <motion.div
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -163,10 +163,10 @@ export default function SacredHeader({ navReady = true }) {
                 aria-hidden="true"
                 className="hidden sm:block w-5 h-5 object-contain opacity-80"
               />
-              <BlessingShower label="Lord Ganesha Blessing">
+              <BlessingShower label="Lord Ganesh Blessing">
                 <img
                   src={ganeshaIdolImg}
-                  alt="Lord Ganesha Idol"
+                  alt="Lord Ganesh Idol"
                   className="w-full h-full rounded-full object-cover"
                 />
               </BlessingShower>
