@@ -7,7 +7,7 @@ import groomNamastePng from '../../assets/images/groom_namaste.png';
 import { useLanguage } from '../context/LanguageContext';
 import { CornerOrnament, GoldDivider, MandalaSvg } from './MandalaDecor';
 
-const MAX_CANVAS_SIDE = 640;
+const MAX_CANVAS_SIDE = 384;
 
 /**
  * Plays an MP4 video onto a high-res transparent <canvas> at its native aspect ratio by
@@ -19,24 +19,35 @@ function TransparentNamasteVideo({ src, onFallback }) {
   const canvasRef = useRef(null);
   const [hasFrame, setHasFrame] = useState(false);
   const [useNativeVideo, setUseNativeVideo] = useState(false);
+  const [mediaAspect, setMediaAspect] = useState('16 / 9');
 
   useEffect(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
 
+    // Ensure muted/playsInline attributes exist imperatively for iOS Safari autoplay
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) {
-      onFallback();
+      setUseNativeVideo(true);
       return;
     }
 
     let rafId = 0;
     let vfcId = 0;
+    let vfcFired = false;
     let active = true;
     let hasFrameSent = false;
     let switchedNative = false;
     let lastFrameKey = -1;
+    let safetyTimer = 0;
 
     let cw = 0;
     let ch = 0;
@@ -50,6 +61,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       if (!vw || !vh) return false;
+      setMediaAspect(`${vw} / ${vh}`);
       const nextW = vw >= vh ? MAX_CANVAS_SIDE : Math.max(1, Math.round((MAX_CANVAS_SIDE * vw) / vh));
       const nextH = vw >= vh ? Math.max(1, Math.round((MAX_CANVAS_SIDE * vh) / vw)) : MAX_CANVAS_SIDE;
       if (nextW === cw && nextH === ch && visited) return true;
@@ -69,7 +81,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
     const renderVideoFrame = () => {
       if (!active || switchedNative || video.readyState < 2 || !ensureDimensions()) return;
 
-      const frameKey = Math.round(video.currentTime * 20);
+      const frameKey = Math.round(video.currentTime * 15);
       if (frameKey === lastFrameKey) return;
       lastFrameKey = frameKey;
 
@@ -78,6 +90,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
         ctx.putImageData(cached, 0, 0);
         if (!hasFrameSent) {
           hasFrameSent = true;
+          clearTimeout(safetyTimer);
           setHasFrame(true);
         }
         return;
@@ -88,7 +101,15 @@ function TransparentNamasteVideo({ src, onFallback }) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(video, 0, 0, cw, ch);
 
-      const imgData = ctx.getImageData(0, 0, cw, ch);
+      let imgData;
+      try {
+        imgData = ctx.getImageData(0, 0, cw, ch);
+      } catch {
+        switchedNative = true;
+        clearTimeout(safetyTimer);
+        setUseNativeVideo(true);
+        return;
+      }
       const d = imgData.data;
 
       visited.fill(0);
@@ -212,11 +233,12 @@ function TransparentNamasteVideo({ src, onFallback }) {
       }
 
       ctx.putImageData(imgData, 0, 0);
-      if (frameCache.size < 48) {
+      if (frameCache.size < 24) {
         frameCache.set(frameKey, imgData);
       }
       if (!hasFrameSent) {
         hasFrameSent = true;
+        clearTimeout(safetyTimer);
         setHasFrame(true);
       }
     };
@@ -225,6 +247,7 @@ function TransparentNamasteVideo({ src, onFallback }) {
 
     const onVfc = () => {
       if (!active || switchedNative) return;
+      vfcFired = true;
       renderVideoFrame();
       if (!switchedNative) {
         vfcId = video.requestVideoFrameCallback(onVfc);
@@ -234,17 +257,19 @@ function TransparentNamasteVideo({ src, onFallback }) {
     const onRaf = () => {
       if (!active || switchedNative) return;
       renderVideoFrame();
-      if (!switchedNative) {
+      if (!switchedNative && !vfcFired) {
         rafId = requestAnimationFrame(onRaf);
       }
     };
 
     const tryPlay = () => {
-      if (!active || !video.paused) return;
+      if (!active) return;
+      video.muted = true;
+      if (!video.paused) return;
       const p = video.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
-          // Do not prematurely fall back to static PNGs on transient play() interruption
+          // Do not prematurely fall back on transient play() interruption
         });
       }
     };
@@ -257,27 +282,40 @@ function TransparentNamasteVideo({ src, onFallback }) {
 
     const onCanPlay = () => {
       if (!active) return;
+      renderVideoFrame();
       tryPlay();
     };
 
     video.addEventListener('loadeddata', onLoadedData);
     video.addEventListener('canplay', onCanPlay);
+    video.addEventListener('playing', onLoadedData);
     tryPlay();
 
     if (video.readyState >= 2) {
       renderVideoFrame();
     }
 
+    // Always run rAF initially so iOS/Android draw the first frame even if rVFC stalls
+    rafId = requestAnimationFrame(onRaf);
     if (usesVfc) {
       vfcId = video.requestVideoFrameCallback(onVfc);
-    } else {
-      rafId = requestAnimationFrame(onRaf);
     }
+
+    // Safety fallback: if canvas still has no frame after 1.8s on low-power mobile, show native video directly
+    safetyTimer = setTimeout(() => {
+      if (active && !hasFrameSent && !switchedNative) {
+        switchedNative = true;
+        setUseNativeVideo(true);
+        tryPlay();
+      }
+    }, 1800);
 
     return () => {
       active = false;
+      clearTimeout(safetyTimer);
       video.removeEventListener('loadeddata', onLoadedData);
       video.removeEventListener('canplay', onCanPlay);
+      video.removeEventListener('playing', onLoadedData);
       cancelAnimationFrame(rafId);
       if (usesVfc && vfcId && typeof video.cancelVideoFrameCallback === 'function') {
         video.cancelVideoFrameCallback(vfcId);
@@ -297,18 +335,20 @@ function TransparentNamasteVideo({ src, onFallback }) {
         loop
         preload="auto"
         onError={onFallback}
-        className={`h-full w-auto max-w-none object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
+        style={{ aspectRatio: mediaAspect }}
+        className={`shrink-0 h-full w-auto max-w-none object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
           useNativeVideo
             ? 'relative z-10 opacity-100'
-            : 'pointer-events-none absolute inset-0 opacity-0'
+            : 'pointer-events-none absolute opacity-[0.005]'
         }`}
       />
       {!useNativeVideo && (
         <canvas
           ref={canvasRef}
-          width={640}
-          height={360}
-          className={`relative z-10 h-full w-auto max-w-none object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
+          width={384}
+          height={216}
+          style={{ aspectRatio: mediaAspect }}
+          className={`relative z-10 shrink-0 h-full w-auto max-w-none object-contain rounded-2xl drop-shadow-[0_12px_20px_rgba(58,8,18,0.22)] transition-opacity duration-200 ${
             hasFrame ? 'opacity-100' : 'opacity-0'
           }`}
         />
