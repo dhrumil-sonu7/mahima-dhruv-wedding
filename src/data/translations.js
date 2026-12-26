@@ -45,7 +45,7 @@ export const TRANSLATIONS = {
       requestLine:
         'Cordially invites you to grace the joyous wedding celebration of their beloved daughter',
       brideName: 'Mahima',
-      brideParents: 'Daughter of Nutan & Hiren Shukla',
+      brideParents: 'Daughter of Smt. Nutan & Shri Hiren Shukla',
       weds: 'with',
       groomName: 'Dhruv',
       groomParents: 'Son of Smt. Beejalben & Shri Shashinbhai Haribhakti',
@@ -407,7 +407,7 @@ export const TRANSLATIONS = {
       requestLine:
         'સહર્ષ આમંત્રણ આપે છે તેમની સુપુત્રીના શુભ વિવાહ ઉત્સવમાં આપશ્રીની ગૌરવમય ઉપસ્થિતિ માટે',
       brideName: 'મહિમા',
-      brideParents: 'સુપુત્રી: નુતન અને હિરેન શુક્લા',
+      brideParents: 'સુપુત્રી: શ્રીમતી નુતન અને શ્રી હિરેન શુક્લા',
       weds: 'સંગે',
       groomName: 'ધ્રુવ',
       groomParents: 'સુપુત્ર: શ્રીમતી બીજલબેન અને શ્રી શશીનભાઈ હરિભક્તિ',
@@ -770,7 +770,7 @@ export const TRANSLATIONS = {
       requestLine:
         'अपनी सुपुत्री के आनंदमय विवाह समारोह में आपकी गरिमामयी उपस्थिति हेतु सादर आमंत्रित करते हैं',
       brideName: 'महिमा',
-      brideParents: 'सुपुत्री: नूतन एवं हिरेन शुक्ला',
+      brideParents: 'सुपुत्री: श्रीमती नूतन एवं श्री हिरेन शुक्ला',
       weds: 'संग',
       groomName: 'ध्रुव',
       groomParents: 'सुपुत्र: श्रीमती बीजलबेन एवं श्री शशीनभाई हरिभक्ति',
