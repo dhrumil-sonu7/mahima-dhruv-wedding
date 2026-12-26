@@ -14,10 +14,8 @@ const customAudioUrl = mainEntry?.[1] || null;
 const itineraryAudioUrl = itineraryEntry?.[1] || null;
 
 const TARGET_VOLUME = 0.45;
-const FADE_OUT_SEC = 0.4;
-const FADE_IN_SEC = 0.45;
-// Gentle dip overlap keeps two different songs from clashing loudly mid-transition
-const FADE_IN_DELAY_SEC = 0.22;
+// Micro click-free ramp (~50ms) gives an instantaneous handoff with zero speaker pop
+const SWITCH_RAMP_SEC = 0.05;
 
 // Gentle Raag Bhupali (pentatonic Sa Re Ga Pa Dha) fallback synth if no MP3 is uploaded yet
 const BHUPALI_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63, 293.66];
@@ -211,35 +209,29 @@ export function createWeddingAudioController() {
     }
 
     if (wantsItinerary) {
-      // Fade wedding-music out smoothly, pause it right where it left off, then bring event-music in cleanly
-      const curMain = Math.max(0.0001, mainGain.gain.value);
-      mainGain.gain.setValueAtTime(curMain, now);
-      mainGain.gain.linearRampToValueAtTime(0.0001, now + FADE_OUT_SEC);
-      scheduleMainPause(Math.ceil(FADE_OUT_SEC * 1000) + 40);
+      // Immediately stop instrumental & play event-music from 0:00 at the exact same moment
+      mainGain.gain.setValueAtTime(Math.max(0.0001, mainGain.gain.value), now);
+      mainGain.gain.linearRampToValueAtTime(0, now + SWITCH_RAMP_SEC);
+      scheduleMainPause(Math.ceil(SWITCH_RAMP_SEC * 1000) + 15);
 
-      const curItin = Math.max(0.0001, itineraryGain.gain.value);
-      itineraryGain.gain.setValueAtTime(curItin, now);
-      itineraryGain.gain.setValueAtTime(curItin, now + FADE_IN_DELAY_SEC);
-      itineraryGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_DELAY_SEC + FADE_IN_SEC);
+      itineraryGain.gain.setValueAtTime(0.0001, now);
+      itineraryGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + SWITCH_RAMP_SEC);
     } else {
-      // Fade event-music out cleanly, stop it, and resume wedding-music smoothly right where it paused
-      const curItin = Math.max(0.0001, itineraryGain.gain.value);
-      itineraryGain.gain.setValueAtTime(curItin, now);
-      itineraryGain.gain.linearRampToValueAtTime(0.0001, now + FADE_OUT_SEC);
+      // Immediately stop event-music & resume instrumental right where it left off
+      itineraryGain.gain.setValueAtTime(Math.max(0.0001, itineraryGain.gain.value), now);
+      itineraryGain.gain.linearRampToValueAtTime(0, now + SWITCH_RAMP_SEC);
       clearTimeout(itineraryStopTimer);
       itineraryStopTimer = setTimeout(() => {
         if (activeZone === 'main') {
           stopItinerarySource();
         }
-      }, Math.ceil(FADE_OUT_SEC * 1000) + 40);
+      }, Math.ceil(SWITCH_RAMP_SEC * 1000) + 15);
 
       if (isPlaying) {
         ensureMainPlaying();
       }
-      const curMain = Math.max(0.0001, mainGain.gain.value);
-      mainGain.gain.setValueAtTime(curMain, now);
-      mainGain.gain.setValueAtTime(curMain, now + FADE_IN_DELAY_SEC);
-      mainGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_DELAY_SEC + FADE_IN_SEC);
+      mainGain.gain.setValueAtTime(0.0001, now);
+      mainGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + SWITCH_RAMP_SEC);
     }
   };
 
@@ -263,7 +255,7 @@ export function createWeddingAudioController() {
         itineraryBuffer = decoded;
         rawItineraryBytes = null;
         if (isPlaying && activeZone === 'itinerary') {
-          startItineraryLoop({ restart: true, delaySec: FADE_IN_DELAY_SEC });
+          startItineraryLoop({ restart: true });
           transitionToZone(false);
         }
       })
@@ -456,8 +448,8 @@ export function createWeddingAudioController() {
 
       if (normalized === 'itinerary') {
         if (itineraryBuffer) {
-          // Delay start to match fade-in so the listener hears event-music cleanly from 0:00
-          startItineraryLoop({ restart: true, delaySec: FADE_IN_DELAY_SEC });
+          // Immediately start event-music from 0:00 at the exact moment instrumental stops
+          startItineraryLoop({ restart: true });
           transitionToZone(false);
         } else {
           decodeItineraryBuffer();

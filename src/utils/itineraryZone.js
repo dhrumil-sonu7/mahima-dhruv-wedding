@@ -1,7 +1,8 @@
 /**
  * Detects whether the viewport is currently within the Events Itinerary chapters
- * (Chapter I / day-1 through Chapter V / day-5, before Blessings),
- * with hysteresis so small scroll jitters near section boundaries never flip-flop tracks.
+ * (Chapter I / day-1 through Chapter V / day-5, before Blessings).
+ * Uses a tiny hysteresis band with zero debounce so track switches happen
+ * immediately right as you cross the upper or lower boundary.
  */
 export function isViewportInItinerary(wasInItinerary = false) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return false;
@@ -19,17 +20,16 @@ export function isViewportInItinerary(wasInItinerary = false) {
   const nextTop = nextSection ? nextSection.getBoundingClientRect().top : Infinity;
 
   if (wasInItinerary) {
-    // Wider exit band so tiny scroll nudges stay steadily on event-music
-    return day1Top <= vh * 0.78 && lastDayBottom >= vh * 0.14 && nextTop > vh * 0.36;
+    // Small hysteresis margin to prevent sub-pixel flicker without adding noticeable lag
+    return day1Top <= vh * 0.64 && lastDayBottom >= vh * 0.24 && nextTop > vh * 0.44;
   }
 
-  // Tighter enter band so event-music starts cleanly once clearly inside the itinerary
-  return day1Top <= vh * 0.52 && lastDayBottom >= vh * 0.28 && nextTop > vh * 0.56;
+  // Trigger immediately upon crossing into itinerary from either top (Hero) or bottom (Blessings)
+  return day1Top <= vh * 0.58 && lastDayBottom >= vh * 0.28 && nextTop > vh * 0.50;
 }
 
 /**
- * Subscribes to itinerary zone changes with rAF throttling, hysteresis, and a short
- * debounce so rapid scrolling past edges never stutters or restarts tracks repeatedly.
+ * Subscribes to itinerary zone changes driven by scroll/resize at 60fps rAF throttling.
  */
 export function subscribeItineraryZone(enabled, onChange) {
   if (!enabled || typeof window === 'undefined') {
@@ -38,28 +38,14 @@ export function subscribeItineraryZone(enabled, onChange) {
   }
 
   let rafId = 0;
-  let debounceTimer = 0;
   let lastState = null;
 
   const checkZone = () => {
     rafId = 0;
     const nextState = isViewportInItinerary(Boolean(lastState));
-    if (lastState === null) {
+    if (nextState !== lastState) {
       lastState = nextState;
       onChange(nextState);
-      return;
-    }
-    if (nextState !== lastState) {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        const confirmed = isViewportInItinerary(Boolean(lastState));
-        if (confirmed !== lastState) {
-          lastState = confirmed;
-          onChange(confirmed);
-        }
-      }, 180);
-    } else {
-      clearTimeout(debounceTimer);
     }
   };
 
@@ -73,7 +59,6 @@ export function subscribeItineraryZone(enabled, onChange) {
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId);
-    clearTimeout(debounceTimer);
     window.removeEventListener('scroll', scheduleCheck);
     window.removeEventListener('resize', scheduleCheck);
   };
