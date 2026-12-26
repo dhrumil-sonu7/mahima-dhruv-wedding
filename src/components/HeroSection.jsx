@@ -173,7 +173,9 @@ export default function HeroSection({ guest, onReplayWelcome }) {
             <Sparkles className="w-4 h-4 text-[#C89B3C]" aria-hidden="true" />
             <span>
               {t.hero.warmestWelcome}{' '}
-              <strong className="font-semibold text-[#3D0813]">{t.hero.welcomeGuest}</strong>
+              <strong className="font-semibold text-[#3D0813]">
+                {guest.code === 'mahima' ? t.hero.welcomeGuest : guest.names}
+              </strong>
             </span>
           </div>
 
