@@ -1,6 +1,6 @@
 // Auto-discover user audio files added to assets/audio/
 // - Main background track: wedding-music.mp3 (streamed via HTMLAudio -> GainNode for instant 0:00 start)
-// - Events itinerary track: event-music.mp3 / itinerary-music.mp3 (decoded AudioBuffer -> GainNode for 0:00 scroll crossfade)
+// - Events itinerary track: event-music.mp3 / itinerary-music.mp3 (decoded AudioBuffer -> GainNode for clean scroll transition)
 const audioFiles = import.meta.glob('../../assets/audio/*.{mp3,wav,ogg,m4a}', {
   eager: true,
   import: 'default',
@@ -14,7 +14,10 @@ const customAudioUrl = mainEntry?.[1] || null;
 const itineraryAudioUrl = itineraryEntry?.[1] || null;
 
 const TARGET_VOLUME = 0.45;
-const CROSSFADE_SEC = 0.75;
+const FADE_OUT_SEC = 0.4;
+const FADE_IN_SEC = 0.45;
+// Gentle dip overlap keeps two different songs from clashing loudly mid-transition
+const FADE_IN_DELAY_SEC = 0.22;
 
 // Gentle Raag Bhupali (pentatonic Sa Re Ga Pa Dha) fallback synth if no MP3 is uploaded yet
 const BHUPALI_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63, 293.66];
@@ -38,7 +41,7 @@ export function createWeddingAudioController() {
     mainEl.volume = 1;
   }
 
-  // Itinerary track uses decoded AudioBuffer so scroll crossfades work reliably on iOS/Android from 0:00
+  // Itinerary track uses decoded AudioBuffer so scroll transitions work reliably on iOS/Android
   let itineraryBuffer = null;
   let itinerarySource = null;
   let rawItineraryBytes = null;
@@ -54,6 +57,7 @@ export function createWeddingAudioController() {
   let isPlaying = false;
   let destroyed = false;
   let suspendTimer = 0;
+  let mainPauseTimer = 0;
   let itineraryStopTimer = 0;
 
   const ensureContext = () => {
@@ -122,7 +126,7 @@ export function createWeddingAudioController() {
     }
   };
 
-  const startItineraryLoop = ({ restart = false } = {}) => {
+  const startItineraryLoop = ({ restart = false, delaySec = 0 } = {}) => {
     if (!audioCtx || destroyed || !itineraryBuffer || !itineraryGain) return;
     clearTimeout(itineraryStopTimer);
     itineraryStopTimer = 0;
@@ -134,17 +138,57 @@ export function createWeddingAudioController() {
       src.buffer = itineraryBuffer;
       src.loop = true;
       src.connect(itineraryGain);
-      src.start(0, 0);
+      src.start(delaySec > 0 ? audioCtx.currentTime + delaySec : 0, 0);
       itinerarySource = src;
     }
   };
 
-  const syncGainLevels = (immediate = false) => {
+  const ensureMainPlaying = () => {
+    clearTimeout(mainPauseTimer);
+    mainPauseTimer = 0;
+    if (!mainEl) return Promise.resolve(true);
+    mainEl.muted = false;
+    mainEl.volume = mainMediaNode ? 1 : TARGET_VOLUME;
+    if (!mainStartedOnce && mainEl.readyState >= 1) {
+      try {
+        mainEl.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    }
+    if (!mainEl.paused) {
+      return Promise.resolve(true);
+    }
+    try {
+      const p = mainEl.play();
+      if (p && typeof p.then === 'function') {
+        return p
+          .then(() => {
+            mainStartedOnce = true;
+            return true;
+          })
+          .catch(() => false);
+      }
+      mainStartedOnce = true;
+      return Promise.resolve(true);
+    } catch {
+      return Promise.resolve(false);
+    }
+  };
+
+  const scheduleMainPause = (delayMs) => {
+    clearTimeout(mainPauseTimer);
+    mainPauseTimer = setTimeout(() => {
+      if (activeZone === 'itinerary' && itineraryBuffer && mainEl && !mainEl.paused) {
+        mainEl.pause();
+      }
+    }, delayMs);
+  };
+
+  const transitionToZone = (immediate = false) => {
     if (!audioCtx || !masterGain || !mainGain || !itineraryGain) return;
     const now = audioCtx.currentTime;
     const wantsItinerary = activeZone === 'itinerary' && Boolean(itineraryBuffer);
-    const targetMain = wantsItinerary ? 0 : TARGET_VOLUME;
-    const targetItin = wantsItinerary ? TARGET_VOLUME : 0;
 
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setValueAtTime(1, now);
@@ -153,16 +197,50 @@ export function createWeddingAudioController() {
     itineraryGain.gain.cancelScheduledValues(now);
 
     if (immediate) {
-      mainGain.gain.setValueAtTime(targetMain, now);
-      itineraryGain.gain.setValueAtTime(targetItin, now);
+      if (wantsItinerary) {
+        mainGain.gain.setValueAtTime(0, now);
+        itineraryGain.gain.setValueAtTime(TARGET_VOLUME, now);
+        clearTimeout(mainPauseTimer);
+        if (mainEl && !mainEl.paused) mainEl.pause();
+      } else {
+        itineraryGain.gain.setValueAtTime(0, now);
+        mainGain.gain.setValueAtTime(TARGET_VOLUME, now);
+        stopItinerarySource();
+      }
       return;
     }
 
-    mainGain.gain.setValueAtTime(mainGain.gain.value, now);
-    mainGain.gain.linearRampToValueAtTime(targetMain, now + CROSSFADE_SEC);
+    if (wantsItinerary) {
+      // Fade wedding-music out smoothly, pause it right where it left off, then bring event-music in cleanly
+      const curMain = Math.max(0.0001, mainGain.gain.value);
+      mainGain.gain.setValueAtTime(curMain, now);
+      mainGain.gain.linearRampToValueAtTime(0.0001, now + FADE_OUT_SEC);
+      scheduleMainPause(Math.ceil(FADE_OUT_SEC * 1000) + 40);
 
-    itineraryGain.gain.setValueAtTime(itineraryGain.gain.value, now);
-    itineraryGain.gain.linearRampToValueAtTime(targetItin, now + CROSSFADE_SEC);
+      const curItin = Math.max(0.0001, itineraryGain.gain.value);
+      itineraryGain.gain.setValueAtTime(curItin, now);
+      itineraryGain.gain.setValueAtTime(curItin, now + FADE_IN_DELAY_SEC);
+      itineraryGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_DELAY_SEC + FADE_IN_SEC);
+    } else {
+      // Fade event-music out cleanly, stop it, and resume wedding-music smoothly right where it paused
+      const curItin = Math.max(0.0001, itineraryGain.gain.value);
+      itineraryGain.gain.setValueAtTime(curItin, now);
+      itineraryGain.gain.linearRampToValueAtTime(0.0001, now + FADE_OUT_SEC);
+      clearTimeout(itineraryStopTimer);
+      itineraryStopTimer = setTimeout(() => {
+        if (activeZone === 'main') {
+          stopItinerarySource();
+        }
+      }, Math.ceil(FADE_OUT_SEC * 1000) + 40);
+
+      if (isPlaying) {
+        ensureMainPlaying();
+      }
+      const curMain = Math.max(0.0001, mainGain.gain.value);
+      mainGain.gain.setValueAtTime(curMain, now);
+      mainGain.gain.setValueAtTime(curMain, now + FADE_IN_DELAY_SEC);
+      mainGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_DELAY_SEC + FADE_IN_SEC);
+    }
   };
 
   function decodeItineraryBuffer() {
@@ -185,8 +263,8 @@ export function createWeddingAudioController() {
         itineraryBuffer = decoded;
         rawItineraryBytes = null;
         if (isPlaying && activeZone === 'itinerary') {
-          startItineraryLoop({ restart: true });
-          syncGainLevels(false);
+          startItineraryLoop({ restart: true, delaySec: FADE_IN_DELAY_SEC });
+          transitionToZone(false);
         }
       })
       .catch(() => {
@@ -278,7 +356,6 @@ export function createWeddingAudioController() {
 
   return {
     prime() {
-      // Safe gesture warm-up without muting mainEl or creating play/pause race conditions
       initAudioPipeline();
       if (audioCtx && audioCtx.state !== 'running') {
         audioCtx.resume().catch(() => {});
@@ -294,7 +371,8 @@ export function createWeddingAudioController() {
     isRunning() {
       if (!isPlaying || destroyed) return false;
       if (audioCtx && audioCtx.state !== 'running') return false;
-      if (mainEl && activeZone === 'main' && mainEl.paused) return false;
+      if (activeZone === 'main' && mainEl && mainEl.paused) return false;
+      if (activeZone === 'itinerary' && itineraryBuffer && !itinerarySource) return false;
       return true;
     },
     async resumeIfInterrupted() {
@@ -308,22 +386,16 @@ export function createWeddingAudioController() {
         }
       }
       if (audioCtx && audioCtx.state !== 'running') return false;
-      if (mainEl) {
-        mainEl.muted = false;
-        mainEl.volume = mainMediaNode ? 1 : TARGET_VOLUME;
-        if (mainEl.paused) {
-          try {
-            await mainEl.play();
-            mainStartedOnce = true;
-          } catch {
-            return false;
-          }
-        }
-      }
-      if (activeZone === 'itinerary' && itineraryBuffer && !itinerarySource) {
+
+      if (activeZone === 'itinerary' && itineraryBuffer) {
         startItineraryLoop();
+        transitionToZone(true);
+        return true;
       }
-      syncGainLevels(true);
+
+      const ok = await ensureMainPlaying();
+      if (!ok) return false;
+      transitionToZone(true);
       return true;
     },
     async play() {
@@ -332,7 +404,9 @@ export function createWeddingAudioController() {
         initAudioPipeline();
         const ctx = ensureContext();
 
-        // Trigger resume() and mainEl.play() synchronously in the gesture call stack (critical on iOS Safari)
+        const wantsItinerary = activeZone === 'itinerary' && Boolean(itineraryBuffer);
+
+        // Trigger resume() and mainEl.play() synchronously inside the gesture stack (critical on iOS Safari)
         let resumePromise = null;
         if (ctx && ctx.state !== 'running') {
           try {
@@ -342,23 +416,7 @@ export function createWeddingAudioController() {
           }
         }
 
-        let mainPlayPromise = null;
-        if (mainEl) {
-          mainEl.muted = false;
-          mainEl.volume = mainMediaNode ? 1 : TARGET_VOLUME;
-          if (!mainStartedOnce && mainEl.readyState >= 1) {
-            try {
-              mainEl.currentTime = 0;
-            } catch {
-              // ignore
-            }
-          }
-          try {
-            mainPlayPromise = mainEl.play();
-          } catch {
-            return false;
-          }
-        }
+        const mainPlayPromise = wantsItinerary ? Promise.resolve(true) : ensureMainPlaying();
 
         if (resumePromise) {
           try {
@@ -371,20 +429,16 @@ export function createWeddingAudioController() {
           return false;
         }
 
-        if (mainPlayPromise) {
-          try {
-            await mainPlayPromise;
-            mainStartedOnce = true;
-          } catch {
-            return false;
-          }
+        const mainOk = await mainPlayPromise;
+        if (!wantsItinerary && !mainOk) {
+          return false;
         }
 
         isPlaying = true;
-        if (activeZone === 'itinerary' && itineraryBuffer) {
+        if (wantsItinerary) {
           startItineraryLoop();
         }
-        syncGainLevels(true);
+        transitionToZone(true);
         decodeItineraryBuffer();
         return true;
       }
@@ -402,25 +456,21 @@ export function createWeddingAudioController() {
 
       if (normalized === 'itinerary') {
         if (itineraryBuffer) {
-          // Always restart event-music cleanly from 0:00 on both top-down and bottom-up entry
-          startItineraryLoop({ restart: true });
-          syncGainLevels(false);
+          // Delay start to match fade-in so the listener hears event-music cleanly from 0:00
+          startItineraryLoop({ restart: true, delaySec: FADE_IN_DELAY_SEC });
+          transitionToZone(false);
         } else {
           decodeItineraryBuffer();
         }
       } else {
-        syncGainLevels(false);
-        clearTimeout(itineraryStopTimer);
-        itineraryStopTimer = setTimeout(() => {
-          if (activeZone === 'main') {
-            stopItinerarySource();
-          }
-        }, Math.ceil(CROSSFADE_SEC * 1000) + 80);
+        transitionToZone(false);
       }
     },
     pause() {
       isPlaying = false;
       clearTimeout(suspendTimer);
+      clearTimeout(mainPauseTimer);
+      clearTimeout(itineraryStopTimer);
       if (mainEl && !mainEl.paused) {
         mainEl.pause();
       }
@@ -441,6 +491,8 @@ export function createWeddingAudioController() {
       destroyed = true;
       isPlaying = false;
       clearTimeout(suspendTimer);
+      clearTimeout(mainPauseTimer);
+      clearTimeout(itineraryStopTimer);
       if (mainEl) {
         mainEl.pause();
         mainEl = null;
