@@ -103,35 +103,40 @@ function AppContent() {
 
     let cancelled = false;
     let listenersAttached = false;
+    // Tracks whether music was playing before the browser tab was backgrounded
+    let resumeOnVisible = false;
 
     const removeGestureListeners = () => {
       if (!listenersAttached) return;
       listenersAttached = false;
-      window.removeEventListener('touchstart', handleFirstInteraction, true);
+      window.removeEventListener('pointerup', handleFirstInteraction, true);
       window.removeEventListener('touchend', handleFirstInteraction, true);
-      window.removeEventListener('pointerdown', handleFirstInteraction, true);
       window.removeEventListener('click', handleFirstInteraction, true);
       window.removeEventListener('keydown', handleFirstInteraction, true);
-      window.removeEventListener('focusin', handleFirstInteraction, true);
+      window.removeEventListener('input', handleFirstInteraction, true);
     };
 
-    let gesturePlayPending = false;
-    const tryStartAudio = async (fromGesture = false) => {
+    const attachGestureListeners = () => {
+      if (listenersAttached || cancelled) return;
+      listenersAttached = true;
+      // Use official user-activation events only so touchstart/pointerdown never swallow touchend/click/input
+      window.addEventListener('pointerup', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
+      window.addEventListener('input', handleFirstInteraction, { capture: true, passive: true });
+    };
+
+    const tryStartAudio = async () => {
       if (cancelled || userMutedRef.current) return false;
       if (actualPlayingRef.current && controller.isRunning()) return true;
-      if (fromGesture && gesturePlayPending) return false;
-      if (fromGesture) gesturePlayPending = true;
-      try {
-        const ok = await controller.play();
-        if (!cancelled) {
-          actualPlayingRef.current = ok;
-          setMusicPlaying(ok);
-          if (ok) removeGestureListeners();
-        }
-        return ok;
-      } finally {
-        if (fromGesture) gesturePlayPending = false;
+      const ok = await controller.play();
+      if (!cancelled) {
+        actualPlayingRef.current = ok;
+        setMusicPlaying(ok);
+        if (ok) removeGestureListeners();
       }
+      return ok;
     };
 
     function handleFirstInteraction(e) {
@@ -146,49 +151,66 @@ function AppContent() {
       if (e?.target?.closest?.('[data-testid="shehnai-audio-toggle"]')) {
         return;
       }
-      tryStartAudio(true);
+      tryStartAudio();
     }
 
-    const handleVisibilityOrReturn = () => {
-      if (cancelled || document.visibilityState !== 'visible' || userMutedRef.current) return;
-      if (actualPlayingRef.current && !controller.isRunning()) {
-        controller.resumeIfInterrupted().then((ok) => {
+    const handlePageHide = () => {
+      // Stop immediately when the browser tab/app is closed
+      resumeOnVisible = actualPlayingRef.current && !userMutedRef.current;
+      controller.pause();
+      actualPlayingRef.current = false;
+      setMusicPlaying(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (cancelled) return;
+      if (document.visibilityState === 'hidden') {
+        resumeOnVisible = actualPlayingRef.current && !userMutedRef.current;
+        if (actualPlayingRef.current) {
+          controller.pause();
+          actualPlayingRef.current = false;
+          setMusicPlaying(false);
+        }
+        return;
+      }
+      if (document.visibilityState === 'visible' && resumeOnVisible && !userMutedRef.current) {
+        resumeOnVisible = false;
+        controller.play().then((ok) => {
           if (!cancelled) {
             actualPlayingRef.current = ok;
             setMusicPlaying(ok);
-            if (!ok) {
-              // Re-arm gesture listeners if browser suspended playback in background
-              if (!listenersAttached) {
-                listenersAttached = true;
-                window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
-                window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
-                window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
-                window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
-              }
-            }
+            if (!ok) attachGestureListeners();
           }
         });
       }
     };
 
-    // Attach gesture listeners immediately (including touchend for iOS Safari)
-    listenersAttached = true;
-    window.addEventListener('touchstart', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('pointerdown', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
-    window.addEventListener('focusin', handleFirstInteraction, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', handleVisibilityOrReturn);
-    window.addEventListener('pageshow', handleVisibilityOrReturn);
+    const handlePageShow = () => {
+      if (cancelled || userMutedRef.current) return;
+      if (resumeOnVisible) {
+        resumeOnVisible = false;
+        tryStartAudio().then((ok) => {
+          if (!ok) attachGestureListeners();
+        });
+      }
+    };
 
+    attachGestureListeners();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
+    // Attempt immediate autoplay for browsers that permit it; otherwise first tap/type unlocks seamlessly
     tryStartAudio();
 
     return () => {
       cancelled = true;
       removeGestureListeners();
-      document.removeEventListener('visibilitychange', handleVisibilityOrReturn);
-      window.removeEventListener('pageshow', handleVisibilityOrReturn);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
       controller.destroy();
     };
   }, [initial.isHostVault]);
